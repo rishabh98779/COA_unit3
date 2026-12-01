@@ -1,0 +1,347 @@
+<section class="chapter">
+  <span class="anchor">##a-ch3##</span>
+  <div class="banner">
+    <div class="kicker">Part 3 &nbsp;&middot;&nbsp; Lecture 3.1.3 &nbsp;&middot;&nbsp; CO4</div>
+    <svg class="icon" width="86" height="46" viewBox="0 0 86 46">
+      <rect x="6" y="12" width="30" height="22" rx="3" fill="none" stroke="#5FB3BC" stroke-width="1.6"/>
+      <rect x="52" y="8" width="26" height="30" rx="3" fill="none" stroke="#8FD0D6" stroke-width="1.4"/>
+      <path d="M36 18 h14 M36 28 h14" stroke="#DE7A2E" stroke-width="1.6"/>
+      <circle cx="65" cy="18" r="2.6" fill="#DE7A2E"/>
+      <circle cx="65" cy="30" r="2.6" fill="#DE7A2E"/>
+    </svg>
+    <h1>Modes of Transfer:<br>Programmed I/O</h1>
+  </div>
+
+  <p class="lead">There are only three ways for a word to travel between memory and a peripheral, and the
+  simplest of them puts the CPU in charge of every step. This part studies <b>programmed I/O</b>: the
+  processor issues the command, waits, tests the status register, moves one word, and repeats. It is slow,
+  it is wasteful, and it is the foundation on which the other two modes are built.</p>
+
+  <h2 class="sec"><span class="anchor">##a-3-1##</span><span class="n">3.1</span> The Three Modes of Data Transfer</h2>
+
+  <p>The binary information that is received from an external device is usually stored in the memory unit.
+  The information that is transferred from the CPU to the external device originates from the memory unit.
+  The CPU merely processes the information, but the <b>source and target are always the memory unit</b>. Data
+  transfer between the CPU and the I/O devices may be done in different modes; there are three possible
+  ways:</p>
+  <ol class="tight">
+    <li><b>Programmed I/O</b></li>
+    <li><b>Interrupt-driven I/O</b></li>
+    <li><b>Direct memory access (DMA)</b></li>
+  </ol>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 260" width="100%">
+        <defs>
+          <marker id="f31a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+        </defs>
+        <g font-size="12" text-anchor="middle">
+          <text x="116" y="18" font-size="12" font-weight="700" fill="#0E2740">(a) programmed I/O</text>
+          <rect x="30" y="34" width="86" height="38" rx="5" fill="#0E2740"/><text x="73" y="58" fill="#fff">CPU</text>
+          <rect x="140" y="34" width="76" height="38" rx="5" fill="#E7F3F4" stroke="#0E7C86"/><text x="178" y="58" fill="#0A5F67">I/O</text>
+          <rect x="30" y="92" width="86" height="38" rx="5" fill="#0E2740"/><text x="73" y="116" fill="#fff">memory</text>
+          <path d="M73 72 V90" stroke="#DE7A2E" stroke-width="1.8" marker-end="url(#f31a)"/>
+          <path d="M116 53 H138" stroke="#DE7A2E" stroke-width="1.8" marker-end="url(#f31a)"/>
+          <text x="116" y="150" font-size="10.2" fill="#5B6876">every word passes the CPU;</text>
+          <text x="116" y="165" font-size="10.2" fill="#5B6876">the CPU waits and polls</text>
+
+          <text x="350" y="18" font-size="12" font-weight="700" fill="#0E2740">(b) interrupt-driven I/O</text>
+          <rect x="264" y="34" width="86" height="38" rx="5" fill="#0E2740"/><text x="307" y="58" fill="#fff">CPU</text>
+          <rect x="374" y="34" width="76" height="38" rx="5" fill="#E7F3F4" stroke="#0E7C86"/><text x="412" y="58" fill="#0A5F67">I/O</text>
+          <rect x="264" y="92" width="86" height="38" rx="5" fill="#0E2740"/><text x="307" y="116" fill="#fff">memory</text>
+          <path d="M307 72 V90" stroke="#DE7A2E" stroke-width="1.8" marker-end="url(#f31a)"/>
+          <path d="M350 53 H372" stroke="#DE7A2E" stroke-width="1.8" marker-end="url(#f31a)"/>
+          <path d="M372 78 H336 V74" stroke="#0E7C86" stroke-width="1.6" fill="none" marker-end="url(#f31a)"/>
+          <text x="350" y="150" font-size="10.2" fill="#5B6876">the device interrupts the CPU;</text>
+          <text x="350" y="165" font-size="10.2" fill="#5B6876">the CPU serves it in an ISR</text>
+
+          <text x="592" y="18" font-size="12" font-weight="700" fill="#0E2740">(c) DMA</text>
+          <rect x="510" y="34" width="86" height="38" rx="5" fill="#0E2740"/><text x="553" y="58" fill="#fff">CPU</text>
+          <rect x="618" y="34" width="60" height="38" rx="5" fill="#E7F3F4" stroke="#0E7C86"/><text x="648" y="58" fill="#0A5F67" font-size="11">I/O</text>
+          <rect x="510" y="92" width="86" height="38" rx="5" fill="#0E2740"/><text x="553" y="116" fill="#fff">memory</text>
+          <rect x="614" y="92" width="68" height="38" rx="5" fill="#FDF1E6" stroke="#DE7A2E"/><text x="648" y="116" fill="#B35F17" font-size="11">DMA</text>
+          <path d="M648 72 V90" stroke="#0E7C86" stroke-width="1.8" marker-end="url(#f31a)"/>
+          <path d="M614 111 H598" stroke="#DE7A2E" stroke-width="1.8" marker-end="url(#f31a)"/>
+          <text x="592" y="150" font-size="10.2" fill="#5B6876">memory and device exchange</text>
+          <text x="592" y="165" font-size="10.2" fill="#5B6876">data without the CPU</text>
+        </g>
+        <line x1="30" y1="192" x2="670" y2="192" stroke="#DCE3EA"/>
+        <text x="350" y="214" text-anchor="middle" font-size="11" fill="#5B6876">the CPU does <tspan font-weight="700">everything</tspan> in (a), <tspan font-weight="700">some of it</tspan> in (b), and <tspan font-weight="700">almost nothing</tspan> in (c)</text>
+        <text x="350" y="238" text-anchor="middle" font-size="10.6" font-style="italic" fill="#8FA3B5">this part studies (a); Part 4 studies (b) and (c)</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 3.1</b> &mdash; The three modes of transfer at a glance. All three move information
+    between memory and a peripheral; they differ only in <i>who</i> supervises the movement.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-3-2##</span><span class="n">3.2</span> Programmed I/O: The Basic Idea</h2>
+
+  <p>Programmed I/O is one of the simplest forms of I/O, where the <b>CPU has to do all the work</b>. It is the
+  result of the I/O instructions that are written in the computer program: each data item transfer is
+  initiated by an instruction in the program. Usually the transfer is between a CPU register and memory. In
+  this case it requires <b>constant monitoring by the CPU</b> of the peripheral devices. This technique is
+  called programmed I/O.</p>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; programmed I/O</div>
+    <p style="margin-bottom:0"><b>Programmed I/O</b> is a mode of data transfer in which the processor executes
+    a program that gives it direct control of the I/O operation, including sensing device status, sending a
+    read or write command, and transferring the data. Each transfer is initiated by an I/O instruction, and the
+    processor must wait until the I/O operation is complete.</p>
+  </div>
+
+  <p>With programmed I/O, data are exchanged between the processor and the I/O module. When the processor
+  issues a command to the I/O module, it must <b>wait until the I/O operation is complete</b>. If the processor
+  is faster than the I/O module &mdash; and it always is &mdash; this is wasteful of processor time.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 290" width="100%">
+        <defs>
+          <marker id="f32a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+          <marker id="f32b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#0E7C86"/></marker>
+        </defs>
+        <rect x="30" y="26" width="150" height="214" rx="7" fill="#0E2740"/>
+        <text x="105" y="54" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">CPU</text>
+        <text x="105" y="78" text-anchor="middle" font-size="10.6" fill="#9FD3D9">executes the I/O program</text>
+        <g font-size="10.4" fill="#E9F1F7" text-anchor="middle">
+          <rect x="42" y="94" width="126" height="26" rx="3" fill="#17395C"/><text x="105" y="111">ACC / register</text>
+          <rect x="42" y="128" width="126" height="26" rx="3" fill="#17395C"/><text x="105" y="145">status test</text>
+          <rect x="42" y="162" width="126" height="26" rx="3" fill="#17395C"/><text x="105" y="179">loop while busy</text>
+          <rect x="42" y="196" width="126" height="26" rx="3" fill="#17395C"/><text x="105" y="213">count / index</text>
+        </g>
+
+        <rect x="268" y="44" width="176" height="180" rx="7" fill="#fff" stroke="#0E7C86" stroke-width="1.6"/>
+        <text x="356" y="68" text-anchor="middle" font-size="12.6" font-weight="700" fill="#0A5F67">I/O INTERFACE</text>
+        <g font-size="9.8" fill="#17395C" text-anchor="middle">
+          <rect x="282" y="80" width="148" height="30" rx="3" fill="#E7F3F4"/><text x="356" y="99">data register (buffer)</text>
+          <rect x="282" y="116" width="148" height="30" rx="3" fill="#FDF1E6"/><text x="356" y="135" font-size="9.2">status register (ready / busy)</text>
+          <rect x="282" y="152" width="148" height="30" rx="3" fill="#E7F3F4"/><text x="356" y="171">control register</text>
+          <text x="356" y="204" font-size="9.4" fill="#5B6876">address decoder selects this unit</text>
+        </g>
+
+        <rect x="520" y="86" width="150" height="96" rx="7" fill="#F7F9FB" stroke="#C7D3DE" stroke-width="1.5"/>
+        <text x="595" y="118" text-anchor="middle" font-size="12.4" font-weight="700" fill="#17395C">PERIPHERAL</text>
+        <text x="595" y="140" text-anchor="middle" font-size="10.2" fill="#5B6876">printer / sensor / disk</text>
+        <text x="595" y="160" text-anchor="middle" font-size="10.2" fill="#5B6876">much slower than the CPU</text>
+
+        <path d="M180 100 H264" stroke="#DE7A2E" stroke-width="2" marker-end="url(#f32a)"/>
+        <text x="222" y="92" text-anchor="middle" font-size="9.6" fill="#B35F17">command</text>
+        <path d="M264 140 H182" stroke="#0E7C86" stroke-width="2" marker-end="url(#f32b)"/>
+        <text x="222" y="156" text-anchor="middle" font-size="9.6" fill="#0A5F67">status / data</text>
+        <path d="M444 134 H516" stroke="#0E7C86" stroke-width="2" marker-end="url(#f32b)"/>
+        <text x="480" y="126" text-anchor="middle" font-size="9.6" fill="#0A5F67">data</text>
+        <path d="M516 160 H446" stroke="#DE7A2E" stroke-width="2" marker-end="url(#f32a)"/>
+        <text x="480" y="176" text-anchor="middle" font-size="9.6" fill="#B35F17">ready</text>
+
+        <text x="350" y="258" text-anchor="middle" font-size="10.8" font-style="italic" fill="#5B6876">
+          the CPU writes a command, then reads the status register in a loop until the ready bit is set</text>
+        <text x="350" y="276" text-anchor="middle" font-size="10.8" font-style="italic" fill="#5B6876">
+          only then does it move the data word &#8212; one word per loop</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 3.2</b> &mdash; The programmed I/O loop. The interface holds a data register, a status
+    register and a control register; the program&rsquo;s job is to poll the status register and move one word at
+    a time.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-3-3##</span><span class="n">3.3</span> Worked Example: Printing the String &ldquo;TUTORIALS&rdquo;</h2>
+
+  <p>Consider a user process that wants to print the nine-character string <b>&ldquo;TUTORIALS&rdquo;</b> on the
+  printer with the help of a serial interface. The software first assembles the string in a buffer in user
+  space, as shown in Figure&nbsp;3.3. The lecture then follows the transfer step by step.</p>
+
+  <ol class="steps">
+    <li>The user process acquires the printer for writing by using a <b>system call</b> to open it.</li>
+    <li>If the printer is currently in use by another process, this system call fails and returns an error code,
+    or it blocks until the printer is available, depending on the operating system and the parameters of the
+    call.</li>
+    <li>Once the printer is available, the user process makes a system call telling the operating system to
+    print the string on the printer.</li>
+    <li>The operating system generally <b>copies the buffer</b> with the string to an array.</li>
+    <li>It then checks to see if the printer is currently available. If not, it waits until it is. Whenever the
+    printer is available, the operating system copies the first character to the printer&rsquo;s <b>data
+    register</b> (the example uses <b>memory-mapped I/O</b>). This action activates the printer. The character
+    does not appear yet, because some printers buffer a line or a page before printing anything.</li>
+    <li>The first character has been printed, and the system has marked the &ldquo;U&rdquo; as the next character to be
+    printed.</li>
+    <li>Whenever it has copied the first character to the printer, the operating system checks to see if the
+    printer is <b>ready to accept another one</b>.</li>
+    <li>Generally the printer has a second register which gives its <b>status</b>. The act of writing to the data
+    register causes the status to become <i>not ready</i>.</li>
+    <li>When the printer controller has processed the current character, it indicates its availability by
+    setting some bit in its status register, or by putting some value in it.</li>
+    <li>At this point the operating system waits for the printer to become ready again.</li>
+    <li>It prints the next character, as shown in the third figure of the lecture.</li>
+    <li>This loop continues till the entire string has been printed.</li>
+    <li>Then control returns to the user process.</li>
+  </ol>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 288" width="100%">
+        <defs>
+          <marker id="f33a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#5B6876"/></marker>
+          <marker id="f33b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+        </defs>
+        <text x="16" y="16" font-size="10.6" font-weight="700" fill="#0E2740">1. the string lives in a user-space buffer</text>
+        <g font-family="JBMono" font-size="12.5">
+          <rect x="16" y="24" width="30" height="28" fill="#DE7A2E"/><text x="31" y="44" text-anchor="middle" fill="#fff">T</text>
+          <rect x="46" y="24" width="30" height="28" fill="#0E2740"/><text x="61" y="44" text-anchor="middle" fill="#fff">U</text>
+          <rect x="76" y="24" width="30" height="28" fill="#17395C"/><text x="91" y="44" text-anchor="middle" fill="#fff">T</text>
+          <rect x="106" y="24" width="30" height="28" fill="#17395C"/><text x="121" y="44" text-anchor="middle" fill="#fff">O</text>
+          <rect x="136" y="24" width="30" height="28" fill="#17395C"/><text x="151" y="44" text-anchor="middle" fill="#fff">R</text>
+          <rect x="166" y="24" width="30" height="28" fill="#17395C"/><text x="181" y="44" text-anchor="middle" fill="#fff">I</text>
+          <rect x="196" y="24" width="30" height="28" fill="#17395C"/><text x="211" y="44" text-anchor="middle" fill="#fff">A</text>
+          <rect x="226" y="24" width="30" height="28" fill="#17395C"/><text x="241" y="44" text-anchor="middle" fill="#fff">L</text>
+          <rect x="256" y="24" width="30" height="28" fill="#17395C"/><text x="271" y="44" text-anchor="middle" fill="#fff">S</text>
+        </g>
+        <text x="31" y="66" text-anchor="middle" font-size="8.8" fill="#B35F17">printed</text>
+        <text x="61" y="66" text-anchor="middle" font-size="8.8" fill="#B35F17">next</text>
+        <text x="200" y="66" text-anchor="middle" font-size="8.8" fill="#5B6876">remaining characters</text>
+
+        <path d="M290 38 H370" stroke="#DE7A2E" stroke-width="1.8" marker-end="url(#f33b)"/>
+        <text x="330" y="31" text-anchor="middle" font-size="8.8" fill="#B35F17">copy 1 char</text>
+        <rect x="376" y="16" width="150" height="46" rx="4" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+        <text x="451" y="34" text-anchor="middle" font-size="9.6" font-weight="600" fill="#0A5F67">printer data register</text>
+        <text x="451" y="52" text-anchor="middle" font-family="JBMono" font-size="11" fill="#17395C">'T'</text>
+        <rect x="540" y="16" width="146" height="46" rx="4" fill="#FDF1E6" stroke="#DE7A2E" stroke-width="1.4"/>
+        <text x="613" y="34" text-anchor="middle" font-size="9.6" font-weight="600" fill="#B35F17">status register</text>
+        <text x="613" y="52" text-anchor="middle" font-size="10" fill="#17395C">BUSY (not ready)</text>
+
+        <text x="16" y="94" font-size="10.6" font-weight="700" fill="#0E2740">2. what the operating system does for every character</text>
+        <g font-size="9.8" text-anchor="middle">
+          <rect x="16" y="140" width="104" height="44" rx="4" fill="#fff" stroke="#0E7C86" stroke-width="1.3"/>
+          <text x="68" y="159" fill="#0A5F67" font-weight="600">test status</text><text x="68" y="174" fill="#5B6876">ready ?</text>
+          <polygon points="176,140 208,162 176,184 144,162" fill="#FDF1E6" stroke="#DE7A2E"/>
+          <text x="176" y="166" fill="#B35F17" font-size="9">ready?</text>
+          <rect x="232" y="140" width="104" height="44" rx="4" fill="#fff" stroke="#0E7C86" stroke-width="1.3"/>
+          <text x="284" y="159" fill="#0A5F67" font-weight="600">write data</text><text x="284" y="174" fill="#5B6876">register</text>
+          <rect x="356" y="140" width="104" height="44" rx="4" fill="#fff" stroke="#0E7C86" stroke-width="1.3"/>
+          <text x="408" y="159" fill="#0A5F67" font-weight="600">advance</text><text x="408" y="174" fill="#5B6876">pointer</text>
+          <polygon points="518,140 550,162 518,184 486,162" fill="#E7F3F4" stroke="#0E7C86"/>
+          <text x="518" y="166" fill="#0A5F67" font-size="9">done?</text>
+        </g>
+        <g stroke="#5B6876" stroke-width="1.4" fill="none" marker-end="url(#f33a)">
+          <path d="M120 162 H142"/><path d="M210 162 H230"/><path d="M336 162 H354"/><path d="M460 162 H484"/>
+          <path d="M176 140 V118 H68 V138"/>
+          <path d="M518 184 V232 H68 V186"/>
+          <path d="M550 162 H600"/>
+        </g>
+        <text x="120" y="112" text-anchor="middle" font-size="8.8" fill="#B35F17">no &#8212; poll again</text>
+        <text x="300" y="226" text-anchor="middle" font-size="8.8" fill="#B35F17">no &#8212; next character</text>
+        <text x="608" y="156" font-size="8.8" fill="#0A5F67">yes</text>
+
+        <text x="350" y="262" text-anchor="middle" font-size="10.2" font-style="italic" fill="#5B6876">
+          the loop runs nine times for &#8220;T&#8221; to &#8220;S&#8221;, moving exactly one character per iteration</text>
+        <text x="350" y="280" text-anchor="middle" font-size="10.2" font-style="italic" fill="#5B6876">
+          when the string is finished, control returns to the user process</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 3.3</b> &mdash; The printing example of the lecture, reduced to its essentials. The
+    operating system copies one character into the printer&rsquo;s data register, watches the status register
+    until the printer is ready again, and repeats for the next character.</figcaption>
+  </figure>
+
+  <div class="box key">
+    <div class="box-title">Two details examiners look for</div>
+    <p style="margin-bottom:0">(1) Writing to the data register makes the status &ldquo;not ready&rdquo; <b>by
+    itself</b> &mdash; no extra command is needed. (2) The character does not appear immediately, because many
+    printers buffer a whole line or page before printing. Both details appear in the lecture and both turn a
+    vague answer into a full-mark answer.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-3-4##</span><span class="n">3.4</span> Summary of the Programmed I/O Operation</h2>
+
+  <p>Programmed I/O was the simplest type of I/O technique for the exchange of data, or any type of
+  communication, between the processor and external devices. The overall operation can be summarised in four
+  steps:</p>
+
+  <ol class="steps">
+    <li>The processor is executing a program and encounters an instruction relating to an I/O operation.</li>
+    <li>The processor then executes that instruction by issuing a command to the appropriate I/O module.</li>
+    <li>The I/O module performs the requested action based on the I/O command issued by the processor
+    (READ/WRITE) and sets the appropriate bits in the I/O status register.</li>
+    <li>The processor periodically checks the status of the I/O module until it finds that the operation is
+    complete.</li>
+  </ol>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 185" width="100%">
+        <defs>
+          <marker id="f34a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#0E7C86"/></marker>
+        </defs>
+        <g font-size="10.6" text-anchor="middle">
+          <rect x="12" y="34" width="140" height="62" rx="5" fill="#0E2740"/>
+          <text x="82" y="58" fill="#fff">1. I/O instruction</text>
+          <text x="82" y="76" fill="#9FD3D9" font-size="9.6">found in the program</text>
+          <rect x="182" y="34" width="140" height="62" rx="5" fill="#fff" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="252" y="58" fill="#0A5F67">2. issue command</text>
+          <text x="252" y="76" fill="#5B6876" font-size="9.6">address + function code</text>
+          <rect x="352" y="34" width="150" height="62" rx="5" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="427" y="58" fill="#0A5F67">3. I/O module acts</text>
+          <text x="427" y="76" fill="#5B6876" font-size="9.6">sets status bits</text>
+          <rect x="532" y="34" width="156" height="62" rx="5" fill="#fff" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="610" y="58" fill="#0A5F67">4. CPU polls status</text>
+          <text x="610" y="76" fill="#5B6876" font-size="9.6">until the operation completes</text>
+        </g>
+        <g stroke="#0E7C86" stroke-width="1.6" marker-end="url(#f34a)">
+          <path d="M152 65 H178"/><path d="M322 65 H348"/><path d="M502 65 H528"/>
+        </g>
+        <path d="M610 96 V132 H427 V96" stroke="#DE7A2E" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#f34a)"/>
+        <text x="520" y="126" text-anchor="middle" font-size="9.6" fill="#B35F17">not complete &#8594; test again</text>
+        <text x="350" y="166" text-anchor="middle" font-size="10.6" font-style="italic" fill="#5B6876">
+          the processor is tied up for the whole duration of the operation, even though it has nothing to do</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 3.4</b> &mdash; The four-step programmed I/O operation, with the polling loop shown as a
+    dashed path. Steps 3 and 4 overlap in time: the module works while the processor repeatedly tests.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-3-5##</span><span class="n">3.5</span> Programmed I/O Input and Output Transfer</h2>
+
+  <h3 class="sub">3.5.1 Input data transfer</h3>
+  <ol class="tight">
+    <li>Each input is read after first testing whether the device is ready with the input, a state reflected by
+    a bit in a <b>status register</b>.</li>
+    <li>The program waits for the ready status by repeatedly testing the status bit, until all targeted bytes
+    are read from the input device.</li>
+    <li>The program is in the <b>busy (non-waiting) state</b> only after the device gets ready; otherwise it is in
+    the wait state.</li>
+  </ol>
+
+  <h3 class="sub">3.5.2 Output data transfer</h3>
+  <ol class="tight">
+    <li>Each output is written after first testing whether the device is ready to accept the byte at its output
+    register, or whether its output buffer is empty.</li>
+    <li>The program waits for the ready status by repeatedly testing the status bit(s), until all the targeted
+    bytes are written to the device.</li>
+    <li>The program is in the busy (non-waiting) state only after the device gets ready; otherwise it is in the
+    wait state.</li>
+  </ol>
+
+  <table class="tbl">
+    <thead><tr><th style="width:20%">Aspect</th><th style="width:40%">Input transfer</th><th>Output transfer</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Condition tested</td><td>Device is <i>ready with the input</i> (a status bit).</td><td>Device is <i>ready to accept</i> a byte, or its output buffer is empty.</td></tr>
+      <tr><td class="k">Movement</td><td>Device &rarr; data register &rarr; CPU register &rarr; memory.</td><td>Memory &rarr; CPU register &rarr; data register &rarr; device.</td></tr>
+      <tr><td class="k">Ends when</td><td>All targeted bytes have been read.</td><td>All targeted bytes have been written.</td></tr>
+      <tr><td class="k">Waiting behaviour</td><td>Program waits while the status bit says &ldquo;not ready&rdquo;.</td><td>Program waits while the status bit says &ldquo;not ready&rdquo; or &ldquo;buffer full&rdquo;.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box note">
+    <div class="box-title">Source wording</div>
+    <p style="margin-bottom:0">The lecture&rsquo;s third bullet says the program is in the &ldquo;busy
+    (non-waiting) state only after the device gets ready, else in wait state&rdquo;. Read it as: the processor is
+    productive only when the device is ready; while it is not ready, the processor is spinning in the wait
+    (polling) state.</p>
+  </div>

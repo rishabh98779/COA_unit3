@@ -1,0 +1,269 @@
+<!-- ================= TITLE PAGE ================= -->
+<section class="titlepage">
+  <span class="anchor">##a-title##</span>
+  <div class="uni">University Institute of Engineering &nbsp;&middot;&nbsp; Department of Computer Science &amp; Engineering</div>
+  <div class="rule"></div>
+  <h1>Computer Organization<br>&amp; Architecture</h1>
+  <h2>Unit 3 &mdash; I/O Organization, Parallel Processing and Pipelining</h2>
+  <p class="center" style="font-size:10.4pt;color:#5B6876;max-width:150mm;margin:0 auto 4pt">
+    <b>The Complete Visual Study Book</b><br>
+    Eight lecture blocks, rebuilt as a fully illustrated, examination-ready textbook
+  </p>
+  <div class="metagrid">
+    <div class="m"><div class="l">Course code</div><div class="v">25CST-201 / 25ITT-201</div></div>
+    <div class="m"><div class="l">Programme</div><div class="v">B.E. CSE / IT &middot; Sem III</div></div>
+    <div class="m"><div class="l">Unit / Chapters</div><div class="v">Unit 3 &middot; 3.1 and 3.2</div></div>
+    <div class="m"><div class="l">Lecture blocks</div><div class="v">3.1.1 &ndash; 3.2.3 (eight)</div></div>
+    <div class="m"><div class="l">Course outcomes</div><div class="v">CO4 and CO5</div></div>
+    <div class="m"><div class="l">Session</div><div class="v">2026&ndash;27 (Odd)</div></div>
+  </div>
+
+  <div style="margin-top:12mm;text-align:left;max-width:150mm;margin-left:auto;margin-right:auto">
+    <div class="box src" style="margin-bottom:10pt">
+      <div class="box-title">About this volume</div>
+      <p style="margin-bottom:0">This book covers <b>exactly</b> the eight lecture blocks of Unit 3 of the
+      25CST-201 / 25ITT-201 syllabus: peripheral devices and asynchronous data transfer, interrupts,
+      programmed I/O, interrupt-driven I/O and DMA, the I/O processor, parallel processing and Flynn&rsquo;s
+      classification, instruction-level parallelism with pipeline hazards, and throughput and speedup.
+      Every definition, classification, comparison and formula stated in the lecture material is preserved,
+      and every mechanism is redrawn as a labelled vector diagram.</p>
+    </div>
+    <div class="kv">
+      <div class="card"><div class="t">Source authority</div>
+        <p style="margin:0;font-size:9.2pt">Syllabus and technical content follow the Unit&nbsp;3 lecture notes
+        (Lectures 3.1.1 to 3.2.3). Nothing outside those eight blocks has been added to the syllabus.</p></div>
+      <div class="card o"><div class="t">Supplementary material</div>
+        <p style="margin:0;font-size:9.2pt">Explanations added only to make a concept teachable are marked
+        <b>Beyond the slides</b> so you always know what is examinable source content.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PREFACE ================= -->
+<section class="chapter">
+  <span class="anchor">##a-preface##</span>
+  <div class="fm-kicker">Preface</div>
+  <h1 class="fm">Why this book exists</h1>
+  <div class="fm-rule"></div>
+
+  <p class="lead">Unit&nbsp;3 is where Computer Organization stops being a diagram of a CPU and becomes a
+  study of <b>movement</b>: how bytes travel between a processor and the outside world, how the processor
+  is told that something has happened, how thousands of instructions are kept in flight at once, and how
+  all of that is measured. Students usually find this unit easy to read and hard to write in an exam,
+  because the ideas are described in prose but examined as <i>diagrams, sequences and comparisons</i>.</p>
+
+  <p>This volume was built to close exactly that gap. The lecture material for the eight blocks has been
+  reorganised into a single teaching sequence, and every mechanism that the notes describe in words has
+  been redrawn as a labelled figure &mdash; strobe and handshaking timing diagrams, interrupt flowcharts,
+  DMA bus handshakes, the IOP&ndash;memory message path, Flynn&rsquo;s four architectures, pipeline
+  space&ndash;time diagrams and hazard timelines. Each figure is followed by an explanation of what to
+  look at, so the diagram is not decoration but part of the explanation.</p>
+
+  <p>Three principles shaped the book.</p>
+  <p><b>Completeness over brevity.</b> Every subsection of every lecture appears. If the notes list six
+  advantages of DMA, all six are here; if they name five interrupt priority schemes, all five are defined
+  and illustrated. Where the notes give a classification, this book gives the classification and then a
+  table that separates the members, because that is the form in which the question is usually asked.</p>
+
+  <p><b>Fidelity to the source.</b> Terminology, classifications and formulas follow the lecture material:
+  <i>strobe control</i> and <i>handshaking</i>, <i>source-initiated</i> and <i>destination-initiated</i>,
+  <i>maskable</i> and <i>non-maskable</i>, <i>vectored interrupts</i> and <i>interrupt nesting</i>,
+  <i>isolated I/O</i> and <i>memory-mapped I/O</i>, <i>DMA burst</i> and <i>cycle stealing</i>,
+  <i>channel command word</i>, <i>UMA / NUMA / COMA</i>, <i>structural / data / control hazards</i>,
+  and Amdahl&rsquo;s law. Where the slides contain an obvious slip of the pen &mdash; a mistyped symbol or a
+  repeated word &mdash; the intended meaning has been used and the correction is noted in the margin of the
+  relevant chapter. Nothing has been silently invented, and nothing examinable has been dropped.</p>
+
+  <p><b>Built for the exam.</b> Every part ends with an examination-preparation section containing
+  definitions to memorise, points to remember, short, medium and long questions with model answers, viva
+  questions and conceptual traps. The appendices collect the comparison tables, the formula sheet, a
+  glossary, two model question papers, a viva bank, numerical practice with full solutions, and a
+  two-page revision sheet for the night before the paper.</p>
+
+  <div class="box note">
+    <div class="box-title">A note on the diagrams</div>
+    <p style="margin-bottom:0">All figures in this book are original vector drawings made for this volume.
+    They are drawn to a consistent visual grammar: <b>navy</b> for control and processor blocks,
+    <b>teal</b> for data paths and memory, <b>orange</b> for control signals, requests and the &ldquo;active&rdquo;
+    edge of a timing diagram, and grey for explanatory annotations. The same grammar is used from the first
+    figure to the last, so once you have read Figure&nbsp;1.7 you can read Figure&nbsp;4.6 at a glance.</p>
+  </div>
+</section>
+
+<!-- ================= HOW TO USE ================= -->
+<section class="chapter">
+  <span class="anchor">##a-howto##</span>
+  <div class="fm-kicker">Study Guide</div>
+  <h1 class="fm">How to use this book</h1>
+  <div class="fm-rule"></div>
+
+  <p>Each part is written as a lecture that you can read without another textbook open. The internal
+  structure never changes, so you always know where you are.</p>
+
+  <table class="tbl">
+    <thead><tr><th style="width:24%">Section</th><th style="width:38%">What it contains</th><th>How to read it</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Introduction</td><td>Plain-language purpose of the concept, the problem it solves and a real-world analogy.</td><td>Read once quickly. If the analogy clicks, the rest is bookkeeping.</td></tr>
+      <tr><td class="k">Fundamental concepts</td><td>Definitions, terminology, components and the step-by-step working mechanism.</td><td>Read slowly. Learn the definition wording &mdash; exams quote it.</td></tr>
+      <tr><td class="k">Visual explanation</td><td>Numbered figures with a caption and an explanation immediately below.</td><td>Redraw the figure from memory on rough paper; compare.</td></tr>
+      <tr><td class="k">Technical explanation</td><td>Signals, sequences, relationships, formulas with variable meanings, worked numericals.</td><td>Cover the solution and attempt the numbers yourself.</td></tr>
+      <tr><td class="k">Comparison tables</td><td>Side-by-side separation of easily confused concepts.</td><td>Memorise the row headings; reproduce the table in the exam.</td></tr>
+      <tr><td class="k">Examination preparation</td><td>Definitions, key points, short / medium / long questions with answers, viva and conceptual questions.</td><td>Use as a self-test. Answer first, then read the model answer.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">The colour and box language</h3>
+  <div class="kv">
+    <div class="card"><div class="t">Teal box &mdash; Definition</div>
+      <p style="margin:0;font-size:9.1pt">The formal statement of a term, phrased so it can be written
+      directly in an answer script.</p></div>
+    <div class="card o"><div class="t">Orange box &mdash; Key point</div>
+      <p style="margin:0;font-size:9.1pt">A rule, relationship or exam-critical fact that is easy to
+      forget and costly to miss.</p></div>
+  </div>
+  <div class="kv">
+    <div class="card n"><div class="t">Cream box &mdash; Analogy</div>
+      <p style="margin:0;font-size:9.1pt">An everyday comparison. Analogies are for understanding, not for
+      writing in the answer script.</p></div>
+    <div class="card" style="border-top-color:#A9B8C7"><div class="t">Grey box &mdash; Note / caveat</div>
+      <p style="margin:0;font-size:9.1pt">Clarifications, corrections of source typos, and warnings about
+      commonly confused terms.</p></div>
+  </div>
+
+  <h3 class="sub">A three-pass study plan</h3>
+  <ol class="steps">
+    <li><b>Pass 1 &mdash; Understand (about 20 minutes per part).</b> Read the introduction, the fundamental
+    concepts and every figure caption in order. Do not memorise anything yet. At the end you should be able
+    to explain the mechanism to a friend in three sentences.</li>
+    <li><b>Pass 2 &mdash; Consolidate (about 25 minutes per part).</b> Read the technical explanation and the
+    comparison tables, then close the book and reproduce the main diagram and the main table on paper.
+    This is the step that converts reading into marks.</li>
+    <li><b>Pass 3 &mdash; Test (about 20 minutes per part).</b> Work through the examination preparation
+    section without looking at the answers, then check. Any question you miss, mark the corresponding
+    section number and revisit only that section.</li>
+  </ol>
+
+  <div class="box key">
+    <div class="box-title">For the last 48 hours</div>
+    <p style="margin-bottom:0">Do not re-read the whole book. Use <b>Appendix G (Last-Minute Revision
+    Sheet)</b> for facts, <b>Appendix B (Formula Sheet)</b> for numericals, and <b>Appendix A (Consolidated
+    Comparison Tables)</b> for the &ldquo;differentiate between&rdquo; questions. Then attempt one model paper
+    from Appendix D under timed conditions.</p>
+  </div>
+
+  <h3 class="sub">Weightage guidance</h3>
+  <p>The eight blocks divide naturally into three examinable clusters. Cluster 1 (Parts 1&ndash;5) is
+  descriptive and diagram-heavy: expect &ldquo;explain with a neat diagram&rdquo; and &ldquo;differentiate&rdquo;
+  questions. Cluster 2 (Part 6) is classification-based: expect Flynn&rsquo;s taxonomy with examples.
+  Cluster 3 (Parts 7&ndash;8) is numerical: pipeline speedup, efficiency, throughput and Amdahl&rsquo;s law
+  are almost always set as a numerical problem, so the worked examples in Parts 7 and 8 deserve more
+  practice than any other section.</p>
+
+  <h3 class="sub">Legend of the boxes and badges used in this book</h3>
+  <table class="tbl sm">
+    <thead><tr><th style="width:26%">Element</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td class="k"><span class="lg def">DEFINITION</span></td><td>A statement to reproduce almost verbatim in an examination. These panels are the shortest route to the definitions section of a paper.</td></tr>
+      <tr><td class="k"><span class="lg key">KEY POINT</span></td><td>The idea that makes the rest of the section make sense, or the sentence that separates a good answer from a full-mark answer.</td></tr>
+      <tr><td class="k"><span class="lg note">NOTE</span></td><td>A clarification: source wording, a corrected typographical error, or an ambiguity in the lecture that is resolved here.</td></tr>
+      <tr><td class="k"><span class="lg ana">ANALOGY</span></td><td>A real-world comparison that makes an abstract mechanism concrete on first reading.</td></tr>
+      <tr><td class="k"><span class="lg exam">RAPID REVISION</span></td><td>The last block of every part: ten lines that summarise it, for the night before the examination.</td></tr>
+      <tr><td class="k"><span class="tag s">2 MARKS</span> <span class="tag m">5 MARKS</span> <span class="tag l">10 MARKS</span></td><td>Question badges in the examination-preparation sections, showing the weight each question normally carries.</td></tr>
+      <tr><td class="k"><span class="tag c">THINK</span></td><td>A conceptual question with no marks attached: it tests whether the mechanism is understood rather than memorised.</td></tr>
+      <tr><td class="k"><span class="tag n">NUM</span></td><td>A numerical practice problem in Appendix F, with a full worked solution.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box analogy">
+    <div class="box-title">A reading route that works</div>
+    <p style="margin-bottom:0">On a first pass, read only the definition panels, the figures and their captions,
+    and the rapid-revision block at the end of each part. That gives the skeleton of the whole unit in about
+    ninety minutes. On the second pass, read the diagrams in full and cover the explanations in the body text
+    &mdash; if you can explain each figure yourself, the part is learned.</p>
+  </div>
+</section>
+
+<!-- ================= CONTENTS ================= -->
+<section class="chapter">
+  <span class="anchor">##a-contents##</span>
+  <div class="fm-kicker">Contents</div>
+  <h1 class="fm">Table of Contents</h1>
+  <div class="fm-rule"></div>
+  <!--TOC-->
+</section>
+
+<!-- ================= SYLLABUS CHECKLIST ================= -->
+<section class="chapter">
+  <span class="anchor">##a-syllabus##</span>
+  <div class="fm-kicker">Scope</div>
+  <h1 class="fm">Unit 3 Syllabus Coverage Checklist</h1>
+  <div class="fm-rule"></div>
+
+  <p>The eight lecture blocks below are the complete scope of this book. The table shows where each block
+  is covered and which course outcome it serves, exactly as stated in the lecture material.</p>
+
+  <table class="tbl">
+    <thead><tr>
+      <th style="width:11%">Lecture</th><th style="width:31%">Topic (as named in the syllabus)</th>
+      <th style="width:7%">CO</th><th style="width:11%">Source slides</th><th style="width:9%">Part</th><th>Figures / tables produced</th>
+    </tr></thead>
+    <tbody>
+      <tr><td class="k">3.1.1</td><td>Peripheral Devices, I/O Interfaces, Asynchronous Data Transfer</td><td>CO4</td><td>1&ndash;9</td><td>Part 1</td><td>9 figures, 4 tables</td></tr>
+      <tr><td class="k">3.1.2</td><td>Interrupts</td><td>CO4</td><td>10&ndash;21</td><td>Part 2</td><td>7 figures, 5 tables</td></tr>
+      <tr><td class="k">3.1.3</td><td>Modes of Transfer &mdash; Programmed I/O</td><td>CO4</td><td>22&ndash;29</td><td>Part 3</td><td>5 figures, 4 tables</td></tr>
+      <tr><td class="k">3.1.4</td><td>Interrupt-Driven I/O and DMA</td><td>CO4</td><td>30&ndash;37</td><td>Part 4</td><td>7 figures, 4 tables</td></tr>
+      <tr><td class="k">3.1.5</td><td>I/O Processor</td><td>CO4</td><td>38&ndash;44</td><td>Part 5</td><td>4 figures, 3 tables</td></tr>
+      <tr><td class="k">3.2.1</td><td>Introduction to Parallel Processing, Flynn&rsquo;s Classification</td><td>CO5</td><td>45&ndash;52</td><td>Part 6</td><td>8 figures, 4 tables</td></tr>
+      <tr><td class="k">3.2.2</td><td>Instruction-Level Parallelism, Pipeline Hazards</td><td>CO5</td><td>53&ndash;70</td><td>Part 7</td><td>9 figures, 6 tables</td></tr>
+      <tr><td class="k">3.2.3</td><td>Throughput and Speedup</td><td>CO5</td><td>71&ndash;92</td><td>Part 8</td><td>5 figures, 3 tables</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">Topic-by-topic coverage map</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:34%">Topic in the source material</th><th style="width:10%">Lecture</th><th>Where it is taught in this book</th></tr></thead>
+    <tbody>
+      <tr><td class="k">I/O subsystem, peripheral devices, their four types and importance</td><td>3.1.1</td><td>1.1 &ndash; 1.4</td></tr>
+      <tr><td class="k">I/O interface, the four differences between peripherals and CPU/memory</td><td>3.1.1</td><td>1.5</td></tr>
+      <tr><td class="k">I/O bus (data, address, control lines), I/O command, three bus organisations</td><td>3.1.1</td><td>1.6 &ndash; 1.7</td></tr>
+      <tr><td class="k">Synchronous vs asynchronous transfer</td><td>3.1.1</td><td>1.8</td></tr>
+      <tr><td class="k">Strobe control: source-initiated and destination-initiated, timing</td><td>3.1.1</td><td>1.9</td></tr>
+      <tr><td class="k">Handshaking: source-initiated and destination-initiated, sequence</td><td>3.1.1</td><td>1.10</td></tr>
+      <tr><td class="k">Advantages and disadvantages of asynchronous transfer</td><td>3.1.1</td><td>1.11 &ndash; 1.12</td></tr>
+      <tr><td class="k">Interrupts, hardware and software, internal and external, maskable and non-maskable</td><td>3.1.2</td><td>2.1 &ndash; 2.3</td></tr>
+      <tr><td class="k">Interrupt handling mechanism and CPU response</td><td>3.1.2</td><td>2.4 &ndash; 2.6</td></tr>
+      <tr><td class="k">Managing multiple devices: polling, vectored interrupts, interrupt nesting</td><td>3.1.2</td><td>2.7</td></tr>
+      <tr><td class="k">Interrupt priority schemes and interrupt latency</td><td>3.1.2</td><td>2.8 &ndash; 2.9</td></tr>
+      <tr><td class="k">Interrupt vector table, ISR mapping, NVIC</td><td>3.1.2</td><td>2.10 &ndash; 2.11</td></tr>
+      <tr><td class="k">Level-triggered and edge-triggered interrupts</td><td>3.1.2</td><td>2.12</td></tr>
+      <tr><td class="k">Polling vs interrupts</td><td>3.1.2</td><td>2.13</td></tr>
+      <tr><td class="k">Modes of transfer; programmed I/O; the &ldquo;TUTORIALS&rdquo; printing example</td><td>3.1.3</td><td>3.1 &ndash; 3.4</td></tr>
+      <tr><td class="k">Programmed I/O input and output transfer</td><td>3.1.3</td><td>3.5</td></tr>
+      <tr><td class="k">Four I/O commands: control, test, read, write</td><td>3.1.3</td><td>3.6</td></tr>
+      <tr><td class="k">I/O instructions; memory-mapped vs isolated I/O</td><td>3.1.3</td><td>3.7 &ndash; 3.8</td></tr>
+      <tr><td class="k">Interrupt-driven I/O; basic operations; interrupt processing</td><td>3.1.4</td><td>4.1 &ndash; 4.4</td></tr>
+      <tr><td class="k">DMA concept; bus request and bus grant; DMA controller and registers</td><td>3.1.4</td><td>4.5 &ndash; 4.7</td></tr>
+      <tr><td class="k">DMA transfer and operation; burst mode and cycle stealing</td><td>3.1.4</td><td>4.8 &ndash; 4.10</td></tr>
+      <tr><td class="k">I/O processor, channel program, CCW; CPU&ndash;IOP communication</td><td>3.1.5</td><td>5.1 &ndash; 5.5</td></tr>
+      <tr><td class="k">IOP features, applications, advantages and disadvantages</td><td>3.1.5</td><td>5.6 &ndash; 5.8</td></tr>
+      <tr><td class="k">Parallel processing, levels, multiple functional units</td><td>3.2.1</td><td>6.1 &ndash; 6.3</td></tr>
+      <tr><td class="k">Flynn&rsquo;s classification: SISD, SIMD, MISD, MIMD with examples</td><td>3.2.1</td><td>6.4 &ndash; 6.9</td></tr>
+      <tr><td class="k">UMA, NUMA, COMA memory architectures</td><td>3.2.1</td><td>6.10</td></tr>
+      <tr><td class="k">ILP, instruction phases, sequential vs pipelined execution</td><td>3.2.2</td><td>7.1 &ndash; 7.3</td></tr>
+      <tr><td class="k">Classification of pipelines; four-stage instruction pipeline</td><td>3.2.2</td><td>7.4 &ndash; 7.6</td></tr>
+      <tr><td class="k">Speedup, efficiency, throughput of a pipeline; k-stage analysis</td><td>3.2.2</td><td>7.7 &ndash; 7.9</td></tr>
+      <tr><td class="k">Pipeline hazards: structural, data, control; conflicts</td><td>3.2.2</td><td>7.10 &ndash; 7.15</td></tr>
+      <tr><td class="k">Real-world ILP examples; advantages and disadvantages of pipelining</td><td>3.2.2</td><td>7.16 &ndash; 7.17</td></tr>
+      <tr><td class="k">Amdahl&rsquo;s law; speedup; fraction enhanced; maximum speedup</td><td>3.2.3</td><td>8.1 &ndash; 8.6</td></tr>
+      <tr><td class="k">Pipeline speedup and throughput formulas with worked examples</td><td>3.2.3</td><td>8.5 &ndash; 8.7</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box note">
+    <div class="box-title">Deliberately out of scope</div>
+    <p style="margin-bottom:0">Memory hierarchy, main memory chips, cache mapping, virtual memory, CPU
+    organisation (accumulator, stack, general-register), control-unit design, addressing modes and
+    instruction formats belong to Units&nbsp;1 and&nbsp;2 of the same course. They appear in this book only
+    when a Unit&nbsp;3 concept needs them as background, and are never treated as syllabus content here.</p>
+  </div>
+</section>

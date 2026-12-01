@@ -1,0 +1,230 @@
+
+  <h2 class="sec"><span class="anchor">##a-appF##</span><span class="n">F</span> Practice Questions with Worked Solutions</h2>
+
+  <div class="qa"><div class="q"><span class="tag n">NUM</span>P1. A 5-stage pipeline executes 200 instructions. Compute T<sub>k</sub>, T<sub>1</sub> and the speedup.</div>
+  <div class="a"><b>Solution.</b> T<sub>k</sub> = k + (n &minus; 1) = 5 + 199 = <b>204 cycles</b>.
+  T<sub>1</sub> = n &#215; k = 200 &#215; 5 = <b>1000 cycles</b>. S = 1000/204 = <b>4.90</b>, against a
+  maximum of 5. The loss is the five-cycle fill.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag n">NUM</span>P2. For the same 5-stage pipeline, how many instructions are needed to reach a speedup of 4.5?</div>
+  <div class="a"><b>Solution.</b> Solve 5n/(n + 4) = 4.5 &#8594; 5n = 4.5n + 18 &#8594; 0.5n = 18 &#8594;
+  n = <b>36 instructions</b>. Check: T<sub>k</sub> = 5 + 35 = 40, T<sub>1</sub> = 180, S = 4.5. &#10003;</div></div>
+
+  <div class="qa"><div class="q"><span class="tag n">NUM</span>P3. A pipeline runs at 3 GHz and completes one instruction per cycle in steady state. Find its throughput, and its throughput if hazards add an average of 0.25 stall cycle per instruction.</div>
+  <div class="a"><b>Solution.</b> Ideal throughput = 3 &#215; 10<sup>9</sup> instructions/s. With 1.25 cycles per
+  instruction on average, the rate becomes 3 &#215; 10<sup>9</sup> / 1.25 = <b>2.4 &#215; 10<sup>9</sup>
+  instructions/s</b>, a 20 % loss for a quarter-cycle of average stalling.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag n">NUM</span>P4. A program is 90 % parallelisable. Find the speedup with 5 processors and the maximum possible speedup.</div>
+  <div class="a"><b>Solution.</b> S(5) = 1/[(1 &minus; 0.9) + 0.9/5] = 1/(0.1 + 0.18) = 1/0.28 =
+  <b>3.57</b>. The ceiling is 1/(1 &minus; 0.9) = <b>10</b>, reached only with infinitely many processors.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag n">NUM</span>P5. In a Cortex-M vector table, at which address does exception number 12 begin, and what does the entry contain?</div>
+  <div class="a"><b>Solution.</b> Address = 4 &#215; 12 = 48 decimal = <b>0x0000_0030</b>. The entry contains the
+  <b>address of the handler</b> for exception 12, not the handler code itself.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag n">NUM</span>P6. A 4-stage pipeline executes 60 instructions. Twelve branches are taken, each costing one extra cycle, and there are 5 data stalls. Find the total time and the effective speedup.</div>
+  <div class="a"><b>Solution.</b> Base pipelined time = 4 + 59 = 63 cycles. Penalties = 12 + 5 = 17 cycles.
+  Total = 63 + 17 = <b>80 cycles</b>. Sequential time = 60 &#215; 4 = 240 cycles. S = 240/80 =
+  <b>3.0</b> &mdash; the hazards have cost about 22 % of the achievable 3.81.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag n">NUM</span>P7. A system has 12 address lines. How many addresses are available with (a) memory-mapped I/O and (b) isolated I/O?</div>
+  <div class="a"><b>Solution.</b> (a) 2<sup>12</sup> = <b>4096 addresses shared</b> between memory and I/O in any
+  combination. (b) <b>4096 memory addresses and 4096 port addresses</b>, because the two spaces are
+  separate and the command line selects which is being addressed.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag n">NUM</span>P8. A printer accepts one character every 200 &#181;s. The polling loop takes 2 &#181;s. What fraction of the CPU is wasted by programmed I/O, and what would an interrupt-driven scheme save?</div>
+  <div class="a"><b>Solution.</b> Of every 200 &#181;s the CPU spends about 2 &#181;s of useful work and 198 &#181;s
+  spinning, so roughly <b>99 %</b> of the CPU is wasted. With interrupts the CPU would be idle for the
+  interrupt overhead only (context save plus ISR, typically a few microseconds per character), leaving the rest for
+  other work.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag n">NUM</span>P9. A DMA transfer moves a 1024-word block. The controller is granted the bus once (burst mode). Compare the number of bus grants needed with cycle stealing.</div>
+  <div class="a"><b>Solution.</b> Burst mode needs <b>1</b> grant for the whole block. Cycle stealing needs
+  <b>1024</b> grants, one per word, so the arbitration overhead is paid 1024 times. Burst is faster for the
+  transfer but denies the CPU the bus for the whole block.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag n">NUM</span>P10. Two instructions <code>ADD R1,R2,R3</code> and <code>SUB R4,R1,R5</code> are executed on a 4-stage pipeline without forwarding. How many stall cycles are required if the write-back happens in stage WB?</div>
+  <div class="a"><b>Solution.</b> The ADD writes R1 at the end of WB. The SUB needs R1 at its DA (operand read)
+  stage. With no forwarding the SUB must wait until the ADD&rsquo;s WB completes: the pipe is stalled for
+  <b>2 cycles</b> in the classical five-stage case, or <b>1 to 2</b> in the four-stage model used in this
+  book, depending on where operands are read. With forwarding the stall is <b>0</b>.</div></div>
+
+  <h2 class="sec"><span class="anchor">##a-appG##</span><span class="n">G</span> Last-Minute Revision Sheet</h2>
+
+  <p class="lead" style="font-size:10pt">One page, eight blocks. Read this the night before the examination; each
+  line is a full mark.</p>
+
+  <div class="rev">
+    <div class="revblock">
+      <div class="rt">Part 1 &middot; Peripherals, interfaces, asynchronous transfer</div>
+      <ul class="tight">
+        <li>I/O subsystem links the central system to the outside world.</li>
+        <li>Peripherals: input, output, storage, communication.</li>
+        <li>Interface exists for signals, speed, format, modes.</li>
+        <li>I/O bus: data + address + control; function code = I/O command.</li>
+        <li>Strobe: one line, no acknowledgement, falling edge latches.</li>
+        <li>Handshake: two lines, data valid + data accepted (or ready for data).</li>
+      </ul>
+    </div>
+    <div class="revblock">
+      <div class="rt">Part 2 &middot; Interrupts</div>
+      <ul class="tight">
+        <li>Polling wastes cycles; interrupts let the device speak.</li>
+        <li>Types: hardware (internal/traps, external, maskable, non-maskable), software (normal, exception).</li>
+        <li>Flow: finish instruction, acknowledge, save state, IVT lookup, ISR, restore.</li>
+        <li>Latency = request to handling.</li>
+        <li>IVT at start of code memory; address = 4 &#215; number.</li>
+      </ul>
+    </div>
+    <div class="revblock">
+      <div class="rt">Part 3 &middot; Programmed I/O</div>
+      <ul class="tight">
+        <li>CPU issues, waits, tests status, moves one word.</li>
+        <li>Commands: control, test, read, write.</li>
+        <li>Input tests &ldquo;ready&rdquo;; output tests &ldquo;can accept&rdquo;.</li>
+        <li>Memory-mapped: shared space, any instruction.</li>
+        <li>Isolated: separate space, IN/OUT, ports.</li>
+      </ul>
+    </div>
+    <div class="revblock">
+      <div class="rt">Part 4 &middot; Interrupt-driven I/O and DMA</div>
+      <ul class="tight">
+        <li>Device initiates; CPU serves in an ISR.</li>
+        <li>BR/BG handshake; CPU tri-states its lines.</li>
+        <li>Address incremented, count decremented, control = read/write.</li>
+        <li>Burst = block; cycle stealing = one word per grant.</li>
+        <li>Completion signalled by interrupt.</li>
+      </ul>
+    </div>
+    <div class="revblock">
+      <div class="rt">Part 5 &middot; I/O processor</div>
+      <ul class="tight">
+        <li>Own memory, own program, channels for devices.</li>
+        <li>Evolution: PIO &#8594; DMA &#8594; IOP.</li>
+        <li>Mailbox + flag for CPU&ndash;IOP messages.</li>
+        <li>Same four commands; completion by interrupt.</li>
+      </ul>
+    </div>
+    <div class="revblock">
+      <div class="rt">Part 6 &middot; Parallel processing and Flynn</div>
+      <ul class="tight">
+        <li>Forms: bit, instruction, data, task.</li>
+        <li>Memory: UMA, NUMA, COMA.</li>
+        <li>SISD (80486), SIMD (array/GPU), MISD (systolic), MIMD (multicore).</li>
+        <li>MISD has no commercial general-purpose machine.</li>
+      </ul>
+    </div>
+    <div class="revblock">
+      <div class="rt">Part 7 &middot; ILP and pipeline hazards</div>
+      <ul class="tight">
+        <li>Stages FI, DA, FO, EX with buffers.</li>
+        <li>T<sub>k</sub> = k + (n&minus;1); T<sub>1</sub> = n&#183;k; S &#8594; k.</li>
+        <li>Hazards: structural, data, control.</li>
+        <li>Forwarding; load-use stall; delayed branch, prediction.</li>
+      </ul>
+    </div>
+    <div class="revblock">
+      <div class="rt">Part 8 &middot; Throughput and speedup</div>
+      <ul class="tight">
+        <li>Throughput = work per unit time = 1/T<sub>cycle</sub>.</li>
+        <li>Speedup = T<sub>old</sub>/T<sub>new</sub>.</li>
+        <li>k=4, n=100: 103 vs 400 &#8594; 3.88.</li>
+        <li>n=10: 13 vs 40 &#8594; 3.08.</li>
+        <li>Amdahl: p=0.8, n=4 &#8594; 2.5; ceiling 5.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box key">
+    <div class="box-title">Five one-line answers that cover the whole unit</div>
+    <p style="margin-bottom:0">1. An interface converts, synchronises, converts format and isolates.
+    2. Strobe is blind, handshaking is confirmed. 3. Programmed I/O waits, interrupt I/O is told, DMA is
+    untouched. 4. Flynn counts instruction streams and data streams. 5. A pipeline raises throughput, not the
+    speed of one instruction.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-appH##</span><span class="n">H</span> Final Syllabus Completion Checklist</h2>
+
+  <table class="tbl sm">
+    <thead><tr><th style="width:34%">Lecture block</th><th style="width:18%">Where it is taught</th><th style="width:16%">Figures</th><th>Coverage</th></tr></thead>
+    <tbody>
+      <tr><td class="k">3.1.1 Peripheral devices, I/O interfaces, asynchronous data transfer</td><td>Part 1, &sect;1.1&ndash;1.12</td><td>1.1&ndash;1.14</td><td><span class="ok">Complete</span></td></tr>
+      <tr><td class="k">3.1.2 Interrupts</td><td>Part 2, &sect;2.1&ndash;2.14</td><td>2.1&ndash;2.9</td><td><span class="ok">Complete</span></td></tr>
+      <tr><td class="k">3.1.3 Modes of transfer: programmed I/O</td><td>Part 3, &sect;3.1&ndash;3.9</td><td>3.1&ndash;3.6</td><td><span class="ok">Complete</span></td></tr>
+      <tr><td class="k">3.1.4 Interrupt-driven I/O and DMA</td><td>Part 4, &sect;4.1&ndash;4.12</td><td>4.1&ndash;4.8</td><td><span class="ok">Complete</span></td></tr>
+      <tr><td class="k">3.1.5 Input&ndash;output processor</td><td>Part 5, &sect;5.1&ndash;5.7</td><td>5.1&ndash;5.3</td><td><span class="ok">Complete</span></td></tr>
+      <tr><td class="k">3.2.1 Parallel processing and Flynn&rsquo;s classification</td><td>Part 6, &sect;6.1&ndash;6.10</td><td>6.1&ndash;6.5</td><td><span class="ok">Complete</span></td></tr>
+      <tr><td class="k">3.2.2 Instruction-level parallelism and pipeline hazards</td><td>Part 7, &sect;7.1&ndash;7.9</td><td>7.1&ndash;7.6</td><td><span class="ok">Complete</span></td></tr>
+      <tr><td class="k">3.2.3 Throughput and speedup</td><td>Part 8, &sect;8.1&ndash;8.6</td><td>8.1&ndash;8.3</td><td><span class="ok">Complete</span></td></tr>
+    </tbody>
+  </table>
+
+  <table class="tbl sm" style="margin-top:9pt">
+    <thead><tr><th style="width:52%">Source topic</th><th style="width:20%">Section</th><th>Tick when revised</th></tr></thead>
+    <tbody>
+      <tr><td>I/O subsystem and the role of memory as source/destination</td><td>1.1</td><td>&#9744;</td></tr>
+      <tr><td>Peripheral definition, the four classes and their examples</td><td>1.2&ndash;1.3</td><td>&#9744;</td></tr>
+      <tr><td>Six points of importance of peripherals</td><td>1.4</td><td>&#9744;</td></tr>
+      <tr><td>Four differences requiring an interface</td><td>1.5</td><td>&#9744;</td></tr>
+      <tr><td>I/O bus lines, I/O command, three bus organisations</td><td>1.6&ndash;1.7</td><td>&#9744;</td></tr>
+      <tr><td>Synchronous vs asynchronous; strobe and handshaking (both directions)</td><td>1.8&ndash;1.10</td><td>&#9744;</td></tr>
+      <tr><td>Advantages and disadvantages of asynchronous transfer</td><td>1.12</td><td>&#9744;</td></tr>
+      <tr><td>Polling costs; interrupt definition and mechanism</td><td>2.1&ndash;2.2</td><td>&#9744;</td></tr>
+      <tr><td>Types of interrupts; maskable and non-maskable</td><td>2.3</td><td>&#9744;</td></tr>
+      <tr><td>Seven-step handling flow and six CPU phases</td><td>2.4&ndash;2.6</td><td>&#9744;</td></tr>
+      <tr><td>Managing several devices; five priority schemes</td><td>2.7&ndash;2.8</td><td>&#9744;</td></tr>
+      <tr><td>Latency, IVT, ISR mapping, triggering methods</td><td>2.9&ndash;2.12</td><td>&#9744;</td></tr>
+      <tr><td>Polling vs interrupts table and advantages/disadvantages</td><td>2.13&ndash;2.14</td><td>&#9744;</td></tr>
+      <tr><td>Three modes of transfer; programmed I/O operation</td><td>3.1&ndash;3.4</td><td>&#9744;</td></tr>
+      <tr><td>Printing example; input and output procedures</td><td>3.3, 3.5</td><td>&#9744;</td></tr>
+      <tr><td>Four I/O commands; addressing schemes</td><td>3.6&ndash;3.8</td><td>&#9744;</td></tr>
+      <tr><td>Interrupt-driven I/O operations and processing</td><td>4.1&ndash;4.3</td><td>&#9744;</td></tr>
+      <tr><td>DMA concept, BR/BG, controller registers, sequence</td><td>4.5&ndash;4.9</td><td>&#9744;</td></tr>
+      <tr><td>Burst vs cycle stealing; DMA advantages/disadvantages</td><td>4.10&ndash;4.11</td><td>&#9744;</td></tr>
+      <tr><td>I/O processor concept, channels, mailbox, applications</td><td>5.1&ndash;5.6</td><td>&#9744;</td></tr>
+      <tr><td>Parallel processing definition, need and four forms</td><td>6.1&ndash;6.3</td><td>&#9744;</td></tr>
+      <tr><td>UMA, NUMA, COMA</td><td>6.4</td><td>&#9744;</td></tr>
+      <tr><td>Flynn&rsquo;s four classes with examples</td><td>6.5&ndash;6.10</td><td>&#9744;</td></tr>
+      <tr><td>Pipelining, stages, space&ndash;time diagram, formulas</td><td>7.1&ndash;7.5</td><td>&#9744;</td></tr>
+      <tr><td>Three hazards, forwarding, stalls, branch handling</td><td>7.6&ndash;7.8</td><td>&#9744;</td></tr>
+      <tr><td>Pipeline classification; advantages and disadvantages</td><td>7.9</td><td>&#9744;</td></tr>
+      <tr><td>Throughput, speedup, worked examples, Amdahl</td><td>8.1&ndash;8.5</td><td>&#9744;</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="anchor">##a-refs##</span><span class="n">&#9656;</span> References and Further Reading</h2>
+
+  <p style="font-size:9.4pt">The book is built from the Unit&nbsp;3 lecture material of
+  <b>Computer Organization &amp; Architecture (25CST-201 / 25ITT-201)</b>, lectures 3.1.1 to 3.2.3. Every
+  definition, classification, example and figure content is traceable to that source; where the source is
+  ambiguous or contains a typographical error, the point is flagged in the text at the place where it occurs.</p>
+
+  <ul class="tight" style="font-size:9.4pt">
+    <li>M. Morris Mano, <i>Computer System Architecture</i>, 3rd edition &mdash; chapters on input&ndash;output
+    organisation, asynchronous data transfer, DMA and pipelining, which are the classical treatment of the
+    material in Parts 1&ndash;5.</li>
+    <li>William Stallings, <i>Computer Organization and Architecture: Designing for Performance</i> &mdash;
+    I/O, interrupts, buses and parallel organisation.</li>
+    <li>David A. Patterson and John L. Hennessy, <i>Computer Organization and Design</i> &mdash; pipelining,
+    hazards and quantitative performance, the material expanded in Parts 7 and 8.</li>
+    <li>Joseph D. Dumas II, <i>Computer Architecture: Fundamentals and Principles of Computer Design</i> &mdash;
+    I/O processors and channel architecture.</li>
+    <li>Texas Instruments, <i>TM4C123GH6PM Microcontroller Datasheet</i> and <i>ARM Cortex-M4 Devices Generic
+    User Guide</i> &mdash; the interrupt vector table, NVIC and exception numbering used in Part&nbsp;2.</li>
+  </ul>
+
+  <div class="box note" style="margin-top:12pt">
+    <div class="box-title">How this book distinguishes source from supplement</div>
+    <p style="margin-bottom:0">Statements that come from the lecture are presented as the authority. Where a
+    clarification, a correction of a typographical error, or an item of background knowledge has been added to
+    make a point understandable, it is marked in the text as a note, or explicitly labelled
+    &ldquo;supplementary&rdquo; &mdash; as with Amdahl&rsquo;s law in Part&nbsp;8.</p>
+  </div>
+</section>
+
+<footer class="colophon">
+  <div class="ct">Computer Organization &amp; Architecture &mdash; Unit 3</div>
+  <div class="cs">Complete Visual Study Book &nbsp;&middot;&nbsp; Peripheral Devices, I/O, Interrupts, DMA,
+  I/O Processor, Parallel Processing, Pipelining, Throughput and Speedup</div>
+</footer>

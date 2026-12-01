@@ -1,0 +1,247 @@
+
+  <h2 class="sec"><span class="anchor">##a-3-6##</span><span class="n">3.6</span> The Four I/O Commands</h2>
+
+  <p>To execute an I/O-related instruction the processor issues an <b>address</b>, specifying the particular I/O
+  module and external device, and an <b>I/O command</b>. There are four types of I/O command that an I/O module
+  may receive when it is addressed by a processor.</p>
+
+  <table class="tbl">
+    <thead><tr><th style="width:14%">Command</th><th style="width:52%">Function</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Control</td><td>Used to activate a peripheral and tell it what to do. These commands are tailored to the particular type of peripheral device.</td><td>A magnetic-tape unit may be instructed to rewind or to move forward one record.</td></tr>
+      <tr><td class="k">Test</td><td>Used to test various status conditions associated with an I/O module and its peripherals: whether the peripheral is powered on and available, whether the most recent operation is completed, and whether any errors occurred.</td><td>Read the status register before an input transfer.</td></tr>
+      <tr><td class="k">Read</td><td>Causes the I/O module to obtain an item of data from the peripheral and place it in an internal buffer. The processor can then obtain the data item by requesting that the module place it on the data bus.</td><td>Read a character from the keyboard buffer.</td></tr>
+      <tr><td class="k">Write</td><td>Causes the I/O module to take an item of data (byte or word) from the data bus and subsequently transmit that data item to the peripheral.</td><td>Write a character to the printer data register.</td></tr>
+    </tbody>
+  </table>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 230" width="100%">
+        <rect x="20" y="70" width="120" height="70" rx="6" fill="#0E2740"/>
+        <text x="80" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">CPU</text>
+        <text x="80" y="120" text-anchor="middle" font-size="9.8" fill="#9FD3D9">address + command</text>
+        <rect x="250" y="40" width="180" height="130" rx="6" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.5"/>
+        <text x="340" y="64" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0A5F67">I/O MODULE</text>
+        <text x="340" y="86" text-anchor="middle" font-size="9.8" fill="#17395C">decodes address</text>
+        <text x="340" y="102" text-anchor="middle" font-size="9.8" fill="#17395C">decodes command</text>
+        <text x="340" y="124" text-anchor="middle" font-size="9.8" fill="#17395C">buffers data</text>
+        <text x="340" y="146" text-anchor="middle" font-size="9.8" fill="#17395C">reports status</text>
+        <rect x="520" y="70" width="150" height="70" rx="6" fill="#F7F9FB" stroke="#C7D3DE"/>
+        <text x="595" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#17395C">PERIPHERAL</text>
+        <text x="595" y="120" text-anchor="middle" font-size="9.8" fill="#5B6876">tape / printer / terminal</text>
+        <path d="M140 105 H246" stroke="#DE7A2E" stroke-width="2" marker-end="url(#f32a)"/>
+        <text x="193" y="96" text-anchor="middle" font-size="9.4" fill="#B35F17">control</text>
+        <path d="M246 128 H142" stroke="#0E7C86" stroke-width="2" marker-end="url(#f32b)"/>
+        <text x="193" y="144" text-anchor="middle" font-size="9.4" fill="#0A5F67">status / data</text>
+        <path d="M430 105 H516" stroke="#0E7C86" stroke-width="2" marker-end="url(#f32b)"/>
+        <g font-size="9.6" fill="#17395C">
+          <text x="470" y="196" text-anchor="middle">CONTROL &#183; TEST &#183; READ &#183; WRITE</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 3.5</b> &mdash; The four I/O commands travel over the control lines of the bus. Control and
+    test manage the device; read and write move the data.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-3-7##</span><span class="n">3.7</span> I/O Instructions and I/O Addressing</h2>
+
+  <p>With programmed I/O there is a <b>close correspondence</b> between the I/O-related instructions that the
+  processor fetches from memory and the I/O commands that the processor issues to an I/O module to execute
+  those instructions. Typically there will be many I/O devices connected through I/O modules to the system.
+  Each device is given a <b>unique identifier or address</b>. When the processor issues an I/O command, the
+  command contains the address of the desired device. Thus the I/O module must <b>interpret the address lines</b>
+  to determine whether the command is for itself, and also which external devices that address refers to.</p>
+
+  <p>When the processor and main memory share a common bus, two modes of addressing are possible:</p>
+  <ol class="tight">
+    <li><b>Memory-mapped I/O</b></li>
+    <li><b>Isolated I/O</b></li>
+  </ol>
+
+  <p>With <b>memory-mapped I/O</b> there is a <b>single address space</b> for memory locations and I/O devices. The
+  processor treats the status and data registers of I/O modules as memory locations and uses the <b>same
+  machine instructions</b> to access both memory and I/O devices. For example, with 10 address lines, a combined
+  total of 2<sup>10</sup> = 1024 memory locations and I/O addresses can be supported, in any combination. With
+  memory-mapped I/O, a single read line and a single write line are needed on the bus.</p>
+
+  <p>With <b>isolated I/O</b> the bus may be equipped with memory read and write plus input and output command
+  lines. The command line specifies whether the address refers to a memory location or an I/O device. The full
+  range of addresses may then be available for both: again with 10 address lines, the system may support both
+  1024 memory locations <i>and</i> 1024 I/O addresses.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 300" width="100%">
+        <text x="20" y="18" font-size="12" font-weight="700" fill="#0E2740">(a) memory-mapped I/O &mdash; one address space</text>
+        <rect x="20" y="30" width="300" height="36" rx="3" fill="#E7F3F4" stroke="#0E7C86"/>
+        <text x="170" y="53" text-anchor="middle" font-size="10.8" fill="#0A5F67">0000 &#8230; 1023 &mdash; memory and I/O share 10 address lines</text>
+        <rect x="20" y="70" width="210" height="30" rx="3" fill="#fff" stroke="#C7D3DE"/>
+        <text x="125" y="90" text-anchor="middle" font-size="10" fill="#17395C">memory locations</text>
+        <rect x="234" y="70" width="86" height="30" rx="3" fill="#FDF1E6" stroke="#DE7A2E"/>
+        <text x="277" y="90" text-anchor="middle" font-size="10" fill="#B35F17">I/O devices</text>
+        <text x="170" y="122" text-anchor="middle" font-size="9.8" fill="#5B6876">1024 addresses in total, shared between the two</text>
+        <text x="170" y="146" text-anchor="middle" font-size="9.8" fill="#5B6876">any instruction that references memory works on I/O</text>
+        <text x="170" y="170" text-anchor="middle" font-size="9.8" fill="#5B6876">one read line, one write line</text>
+
+        <text x="380" y="18" font-size="12" font-weight="700" fill="#0E2740">(b) isolated I/O &mdash; two address spaces</text>
+        <rect x="380" y="30" width="300" height="36" rx="3" fill="#E7F3F4" stroke="#0E7C86"/>
+        <text x="530" y="53" text-anchor="middle" font-size="10.8" fill="#0A5F67">memory space: 1024 addresses</text>
+        <rect x="380" y="70" width="300" height="30" rx="3" fill="#FDF1E6" stroke="#DE7A2E"/>
+        <text x="530" y="90" text-anchor="middle" font-size="10.8" fill="#B35F17">I/O space (ports): 1024 addresses</text>
+        <text x="530" y="122" text-anchor="middle" font-size="9.8" fill="#5B6876">the command line (MEM/IO) selects which space is meant</text>
+        <text x="530" y="146" text-anchor="middle" font-size="9.8" fill="#5B6876">full range available for both</text>
+        <text x="530" y="170" text-anchor="middle" font-size="9.8" fill="#5B6876">only IN, OUT, INS, OUTS reach I/O</text>
+
+        <line x1="20" y1="196" x2="680" y2="196" stroke="#DCE3EA"/>
+        <text x="350" y="222" text-anchor="middle" font-size="10.8" fill="#5B6876">advantage of memory-mapped I/O: the large repertoire of memory instructions can be used, which allows more efficient programming</text>
+        <text x="350" y="244" text-anchor="middle" font-size="10.8" fill="#5B6876">disadvantage: valuable memory address space is used up</text>
+        <text x="350" y="272" text-anchor="middle" font-size="10.6" font-style="italic" fill="#8FA3B5">for most processors there are many memory-referencing instructions but only a few I/O instructions</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 3.6</b> &mdash; Memory-mapped versus isolated I/O. With 10 address lines, memory-mapped
+    I/O shares 1024 addresses between memory and devices; isolated I/O gives each its own 1024-address space,
+    selected by a command line.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-3-8##</span><span class="n">3.8</span> Isolated I/O vs Memory-Mapped I/O</h2>
+
+  <table class="tbl">
+    <thead><tr><th style="width:24%">Basis</th><th style="width:38%">Isolated I/O</th><th>Memory-mapped I/O</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Address space</td><td>Uses a separate memory space (a separate I/O space).</td><td>Uses memory from the main memory address space.</td></tr>
+      <tr><td class="k">Instructions</td><td>Limited instructions can be used: IN, OUT, INS, OUTS.</td><td>Any instruction that references memory can be used.</td></tr>
+      <tr><td class="k">Address naming</td><td>The addresses of isolated I/O devices are called <b>ports</b>.</td><td>Devices are treated as memory locations on the memory map.</td></tr>
+      <tr><td class="k">Control lines</td><td>Needs memory read/write plus input/output command lines.</td><td>Needs only a single read line and a single write line.</td></tr>
+      <tr><td class="k">Address capacity</td><td>Full range available to memory <i>and</i> full range to I/O.</td><td>Memory and I/O share one range, so some memory addresses are consumed.</td></tr>
+      <tr><td class="k">Programming</td><td>Few instructions, so less flexible but very clear.</td><td>Rich instruction set, so more efficient programming.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box key">
+    <div class="box-title">One-line memory hook</div>
+    <p style="margin-bottom:0"><b>Isolated</b> = <i>separate</i> space, <i>few</i> instructions, addresses called
+    <i>ports</i>. <b>Memory-mapped</b> = <i>same</i> space, <i>any</i> instruction, devices look like <i>memory
+    locations</i>.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-3-9##</span><span class="n">3.9</span> Advantages and Disadvantages of Programmed I/O</h2>
+
+  <div class="kv">
+    <div class="card"><div class="t">Advantages</div>
+      <p style="margin:0;font-size:9.2pt">&bull; Simple to implement.<br>
+      &bull; Very little hardware support is required.</p></div>
+    <div class="card o"><div class="t">Disadvantages</div>
+      <p style="margin:0;font-size:9.2pt">&bull; Busy in waiting for completion of the task.<br>
+      &bull; Ties up the CPU for a long period with no useful work.<br>
+      &bull; Limited concurrency.</p></div>
+  </div>
+
+  <p>It is worth stating the underlying problem in one sentence: <b>the processor and the device cannot work in
+  parallel</b>, because the processor is the only agent that can move a byte. Every byte costs a full polling
+  loop, so the effective transfer rate is set by the <i>test-and-branch</i> time, not by the device.</p>
+
+  <h2 class="sec"><span class="anchor">##a-3-10##</span><span class="n">3.10</span> Examination Preparation &mdash; Part 3</h2>
+
+  <h3 class="sub">A. Definitions to memorise</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:24%">Term</th><th>Statement</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Programmed I/O</td><td>A mode of transfer in which the processor executes instructions that give it direct control of the I/O operation &mdash; sensing status, issuing the command and moving the data &mdash; and waits until the operation completes.</td></tr>
+      <tr><td class="k">I/O command</td><td>The function code sent to a selected I/O module; the four types are control, test, read and write.</td></tr>
+      <tr><td class="k">Status register</td><td>A register in the interface that reports device conditions such as ready, busy and error; the program polls it.</td></tr>
+      <tr><td class="k">Memory-mapped I/O</td><td>An addressing scheme with a single address space in which I/O registers are accessed as memory locations using ordinary memory instructions.</td></tr>
+      <tr><td class="k">Isolated I/O</td><td>An addressing scheme with a separate I/O address space, accessed only by special instructions such as IN and OUT, with addresses called ports.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">B. Points to remember</h3>
+  <ul class="tight">
+    <li>Three modes: programmed I/O, interrupt-driven I/O, DMA.</li>
+    <li>Source and destination are always memory; the CPU only processes and moves.</li>
+    <li>Programmed I/O needs no extra hardware, but the CPU waits for every byte.</li>
+    <li>Writing to the data register automatically makes the status &ldquo;not ready&rdquo;.</li>
+    <li>Input tests &ldquo;ready with input&rdquo;; output tests &ldquo;ready to accept / buffer empty&rdquo;.</li>
+    <li>Four commands: control, test, read, write.</li>
+    <li>Memory-mapped: 10 lines &#8594; 1024 shared addresses; isolated: 1024 memory + 1024 I/O.</li>
+  </ul>
+
+  <h3 class="sub">C. Short-answer questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q1. Name the three modes of data transfer.</div>
+  <div class="a">Programmed I/O, interrupt-driven I/O and direct memory access (DMA).</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q2. Why is programmed I/O wasteful?</div>
+  <div class="a">Because the processor must wait until each I/O operation completes, repeatedly testing the status register. It is faster than the module and therefore spends most of the loop doing no useful work.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q3. What is the role of the status register?</div>
+  <div class="a">It reports the condition of the module and device &mdash; ready, busy or error &mdash; so that the program can decide when to move the next byte.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q4. List the four I/O commands with one line each.</div>
+  <div class="a">Control &mdash; activates a peripheral and tells it what to do (rewind a tape). Test &mdash; checks status conditions (powered, complete, error). Read &mdash; brings data from the peripheral into the module buffer. Write &mdash; takes data from the bus and sends it to the peripheral.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q5. With 10 address lines, how many addresses are available in memory-mapped and in isolated I/O?</div>
+  <div class="a">Memory-mapped: 2<sup>10</sup> = 1024 addresses shared between memory and I/O in any combination. Isolated: 1024 memory addresses <i>and</i> 1024 I/O port addresses, because the spaces are separate.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q6. State two advantages and two disadvantages of programmed I/O.</div>
+  <div class="a">Advantages: simple to implement; very little hardware support. Disadvantages: the CPU is busy waiting; the CPU is tied up for long periods and concurrency is limited.</div></div>
+
+  <h3 class="sub">D. Medium-length questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q7. Explain programmed I/O with the four-step operation.</div>
+  <div class="a">The processor encounters an I/O instruction, issues the corresponding command with the device address to the I/O module, the module performs the action and sets status bits, and the processor polls the status until completion. The transfer is therefore entirely instruction-driven: one word per instruction, with a busy-wait loop in between. (Draw Figure&nbsp;3.4.)</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q8. Explain the input and output data transfer procedures of programmed I/O.</div>
+  <div class="a">For input, each byte is read only after testing the status bit that says the device is ready with the input; the program waits while the bit is clear and repeats until all bytes are read. For output, each byte is written only after testing that the device can accept it (output register free or buffer empty); the program waits while the device is busy and repeats until all bytes are written. In both cases the processor is productive only when the device is ready.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">6 marks</span>Q9. Describe the printing of &ldquo;TUTORIALS&rdquo; using programmed I/O.</div>
+  <div class="a">The process opens the printer by a system call, which fails or blocks if the printer is busy. The OS copies the string to an array, waits for availability, writes the first character to the printer data register (memory-mapped), which sets the status to not ready. The OS then polls the status register until the controller sets the ready bit, writes the next character, and repeats until all nine characters are printed, after which control returns to the user process.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">6 marks</span>Q10. Differentiate memory-mapped I/O and isolated I/O.</div>
+  <div class="a">Memory-mapped I/O uses one address space and ordinary memory instructions, needs only read and write lines, and consumes memory addresses. Isolated I/O uses a separate I/O space with port addresses, requires special IN/OUT instructions and extra command lines, but leaves the whole memory range intact. Memory-mapped I/O programs more efficiently because the instruction set is richer.</div></div>
+
+  <h3 class="sub">E. Long-answer questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q11. Explain the three modes of data transfer and describe programmed I/O in detail with a diagram.</div>
+  <div class="a"><b>Plan:</b> name and define the three modes, with Figure&nbsp;3.1 [3]; define programmed I/O and explain the four-step operation with the polling loop [3]; describe input and output procedures [2]; state the four commands and the two addressing schemes [1]; conclude with advantages, disadvantages and where the mode is still used [1].</div></div>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q12. Explain memory-mapped I/O and isolated I/O with diagrams, and compare them.</div>
+  <div class="a"><b>Plan:</b> definitions; the 10-address-line calculation for each; bus lines required; instruction repertoires; the comparison table; a judgement on when each is preferable (memory-mapped for rich instruction use, isolated to preserve memory space).</div></div>
+
+  <h3 class="sub">F. Viva questions</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:44%">Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>Who moves the data in programmed I/O?</td><td>The CPU, using load and store style instructions through the interface registers.</td></tr>
+      <tr><td>What makes the printer status become &ldquo;not ready&rdquo;?</td><td>Writing a character to the data register.</td></tr>
+      <tr><td>Is a memory-mapped I/O access slower than a memory access?</td><td>Not inherently; the bus cycle is the same. The device may be slower to respond, which is why status is checked.</td></tr>
+      <tr><td>Which instruction reads an isolated I/O port?</td><td>IN (and INS for a string of ports).</td></tr>
+      <tr><td>Can programmed I/O be used with DMA present?</td><td>Yes; it is often used during initialisation before DMA is set up.</td></tr>
+      <tr><td>Why does the lecture call the CPU&rsquo;s state &ldquo;busy&rdquo;?</td><td>Because it is actively executing the polling loop rather than doing useful computation.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">G. Conceptual questions</h3>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C1. A device needs 1&#181;s per byte and the polling loop takes 100 ns. What fraction of CPU time is wasted?</div>
+  <div class="a">Roughly 90 %: the CPU needs about 100 ns of real work per byte and then spins for the remaining ~900 ns. Programmed I/O is only acceptable when the loop is a small fraction of the device&rsquo;s service time.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C2. Why does the OS copy the user buffer to an array before printing?</div>
+  <div class="a">Because the user buffer may be modified or freed while printing proceeds asynchronously; the kernel copy gives the operation a stable source. It also lets the kernel choose when to block the process.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C3. If the status register bit is never set, what symptom appears?</div>
+  <div class="a">The program hangs forever in the polling loop &mdash; an infinite loop with no progress and no error message, the classic symptom of a missing device or a wrong address decode.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C4. Why does the lecture mention that a printer buffers a line or a page?</div>
+  <div class="a">To explain why the character does not appear immediately even though the transfer has completed. The data register accepted the byte, but the physical printing happens later, so the &ldquo;done&rdquo; visible to the user and the &ldquo;done&rdquo; visible to the interface are different events.</div></div>
+
+  <div class="box exam">
+    <div class="box-title">Rapid revision &mdash; Part 3 in eight lines</div>
+    <ol class="tight" style="margin-bottom:0">
+      <li>Three modes: programmed, interrupt-driven, DMA.</li>
+      <li>Programmed I/O: CPU issues the command and waits.</li>
+      <li>Poll the status register, then move one word.</li>
+      <li>Four commands: control, test, read, write.</li>
+      <li>Memory-mapped: shared space, any instruction.</li>
+      <li>Isolated: separate space, IN/OUT, ports.</li>
+      <li>Simple and cheap, but wastes CPU time and limits concurrency.</li>
+      <li>Still used in embedded systems, boot code and diagnostics.</li>
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,156 @@
+<section class="chapter appendix">
+  <span class="anchor">##a-app##</span>
+  <div class="banner">
+    <div class="kicker">Reference Section</div>
+    <h1>Appendices</h1>
+  </div>
+
+  <p class="lead">Eight appendices gather everything needed in the last week before an examination: the
+  comparison tables in one place, every formula with its symbols, a glossary, two model papers, a bank of viva
+  questions, worked practice problems, a one-page revision sheet and the final coverage checklist.</p>
+
+  <h2 class="sec"><span class="anchor">##a-appA##</span><span class="n">A</span> Consolidated Comparison Tables</h2>
+
+  <h3 class="sub">A.1 Strobe control vs handshaking</h3>
+  <table class="tbl sm">
+    <thead><tr><th style="width:22%">Basis</th><th style="width:39%">Strobe control</th><th>Handshaking</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Control lines</td><td>One</td><td>Two</td></tr>
+      <tr><td class="k">Confirmation</td><td>None</td><td>Explicit acknowledgement</td></tr>
+      <tr><td class="k">Speed</td><td>Faster</td><td>Slower</td></tr>
+      <tr><td class="k">Hardware</td><td>Simple</td><td>Complex</td></tr>
+      <tr><td class="k">Reliability</td><td>Low</td><td>High</td></tr>
+      <tr><td class="k">Use</td><td>Memory read / write inside one machine</td><td>Devices of unknown speed</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">A.2 Polling vs interrupts</h3>
+  <table class="tbl sm">
+    <thead><tr><th style="width:22%">Basis</th><th style="width:39%">Polling</th><th>Interrupts</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Initiated by</td><td>CPU</td><td>Device</td></tr>
+      <tr><td class="k">CPU during wait</td><td>Busy testing</td><td>Doing other work</td></tr>
+      <tr><td class="k">Efficiency</td><td>Low</td><td>High</td></tr>
+      <tr><td class="k">Response</td><td>Delayed</td><td>Immediate</td></tr>
+      <tr><td class="k">Hardware</td><td>None extra</td><td>Interrupt controller and lines</td></tr>
+      <tr><td class="k">Software</td><td>Simple</td><td>ISR, context save and restore</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">A.3 The three modes of transfer</h3>
+  <table class="tbl sm">
+    <thead><tr><th style="width:20%">Basis</th><th style="width:26%">Programmed I/O</th><th style="width:27%">Interrupt-driven</th><th>DMA</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Initiator</td><td>CPU instruction</td><td>Device</td><td>Device via DMA controller</td></tr>
+      <tr><td class="k">Data path</td><td>Device&#8211;CPU&#8211;memory</td><td>Device&#8211;CPU&#8211;memory</td><td>Device&#8211;memory</td></tr>
+      <tr><td class="k">CPU overhead</td><td>Highest</td><td>Moderate</td><td>Lowest</td></tr>
+      <tr><td class="k">Speed</td><td>Slowest</td><td>Faster</td><td>Fastest</td></tr>
+      <tr><td class="k">Hardware</td><td>Minimal</td><td>Interrupt controller</td><td>DMA controller</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">A.4 Shared-memory organisations</h3>
+  <table class="tbl sm">
+    <thead><tr><th style="width:18%">Basis</th><th style="width:28%">UMA</th><th style="width:28%">NUMA</th><th>COMA</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Memory</td><td>Single shared</td><td>Distributed</td><td>Distributed, used as caches</td></tr>
+      <tr><td class="k">Access time</td><td>Uniform</td><td>Location dependent</td><td>Migrating data</td></tr>
+      <tr><td class="k">Scalability</td><td>Poor</td><td>Good</td><td>Good, complex</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">A.5 Flynn&rsquo;s four classes</h3>
+  <table class="tbl sm">
+    <thead><tr><th style="width:10%">Class</th><th style="width:16%">Instructions</th><th style="width:14%">Data</th><th style="width:30%">Property</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td class="k">SISD</td><td>Single</td><td>Single</td><td>Sequential uniprocessor</td><td>Intel 80486</td></tr>
+      <tr><td class="k">SIMD</td><td>Single</td><td>Multiple</td><td>Lock-step over data</td><td>Array / vector processor, GPU</td></tr>
+      <tr><td class="k">MISD</td><td>Multiple</td><td>Single</td><td>Chain of different operations</td><td>Systolic array</td></tr>
+      <tr><td class="k">MIMD</td><td>Multiple</td><td>Multiple</td><td>Independent processors</td><td>Multicore, SMP, cluster</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">A.6 Pipeline hazards and remedies</h3>
+  <table class="tbl sm">
+    <thead><tr><th style="width:18%">Hazard</th><th style="width:38%">Cause</th><th>Remedy</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Structural</td><td>Two instructions need one unit</td><td>Duplicate units, separate instruction/data caches</td></tr>
+      <tr><td class="k">Data (RAW)</td><td>Value not yet produced</td><td>Forwarding; stall; compiler scheduling</td></tr>
+      <tr><td class="k">Control</td><td>Branch address unknown</td><td>Delayed branch, prediction, flush</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">A.7 DMA burst vs cycle stealing</h3>
+  <table class="tbl sm">
+    <thead><tr><th style="width:22%">Basis</th><th style="width:39%">Burst mode</th><th>Cycle stealing</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Bus held for</td><td>Whole block</td><td>One word</td></tr>
+      <tr><td class="k">CPU state</td><td>Halted for the block</td><td>Runs between steals</td></tr>
+      <tr><td class="k">DMA throughput</td><td>Highest</td><td>Lower</td></tr>
+      <tr><td class="k">Effect on CPU</td><td>Long pause</td><td>Slight slowdown</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="anchor">##a-appB##</span><span class="n">B</span> Important Formulas</h2>
+
+  <table class="tbl">
+    <thead><tr><th style="width:38%">Formula</th><th style="width:22%">Quantity</th><th>Meaning of the symbols</th></tr></thead>
+    <tbody>
+      <tr><td class="k" style="font-family:'JBMono'">T<sub>k</sub> = k + (n &minus; 1)</td><td>Pipelined time</td><td>k = number of stages, n = number of instructions, one cycle per stage</td></tr>
+      <tr><td class="k" style="font-family:'JBMono'">T<sub>1</sub> = n &#215; k</td><td>Sequential time</td><td>Same k and n, no overlap</td></tr>
+      <tr><td class="k" style="font-family:'JBMono'">S = n&#183;k / (k + n &minus; 1)</td><td>Pipeline speedup</td><td>Ratio T<sub>1</sub>/T<sub>k</sub>; tends to k as n grows</td></tr>
+      <tr><td class="k" style="font-family:'JBMono'">S<sub>max</sub> = k</td><td>Maximum speedup</td><td>Reached only for very long programs</td></tr>
+      <tr><td class="k" style="font-family:'JBMono'">Throughput = 1/T<sub>cycle</sub> = f</td><td>Throughput</td><td>f = clock frequency; one instruction per cycle in steady state</td></tr>
+      <tr><td class="k" style="font-family:'JBMono'">S = T<sub>old</sub> / T<sub>new</sub></td><td>General speedup</td><td>Ratio of execution times for the same work</td></tr>
+      <tr><td class="k" style="font-family:'JBMono'">S(n) = 1/[(1&minus;p) + p/n]</td><td>Amdahl&rsquo;s law <span class="mini">(supplementary)</span></td><td>p = parallel fraction, n = improvement factor or number of processors</td></tr>
+      <tr><td class="k" style="font-family:'JBMono'">Address = 4 &#215; exception no.</td><td>IVT entry</td><td>Word-aligned vector table in code memory</td></tr>
+      <tr><td class="k" style="font-family:'JBMono'">2<sup>a</sup></td><td>Addressable units</td><td>a = number of address lines; 10 lines &#8594; 1024</td></tr>
+      <tr><td class="k" style="font-family:'JBMono'">S<sub>block</sub> = k + (n &minus; 1) + stalls</td><td>Time with hazards</td><td>Add one cycle per stall, one flush penalty per taken branch</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box key">
+    <div class="box-title">Three numbers to memorise</div>
+    <p style="margin-bottom:0"><b>4 + 99 = 103</b> (k = 4, n = 100 &#8594; S = 3.88) &nbsp;&middot;&nbsp;
+    <b>10 &#215; 4 = 40, 4 + 10 &#8722; 1 = 13</b> (short program &#8594; S = 3.08) &nbsp;&middot;&nbsp;
+    <b>1/(0.2 + 0.2) = 2.5</b> (p = 0.8 on 4 processors).</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-appC##</span><span class="n">C</span> Technical Terminology</h2>
+
+  <table class="tbl teal sm">
+    <thead><tr><th style="width:26%">Term</th><th>Definition</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Asynchronous transfer</td><td>Transfer between units with independent clocks, requiring control signals to indicate when data is valid.</td></tr>
+      <tr><td class="k">Bus grant (BG)</td><td>Signal by which the CPU releases the bus to the DMA controller.</td></tr>
+      <tr><td class="k">Bus request (BR)</td><td>Signal by which the DMA controller asks the CPU for the bus.</td></tr>
+      <tr><td class="k">Channel</td><td>A unit of an I/O processor dedicated to one or a few devices.</td></tr>
+      <tr><td class="k">COMA</td><td>Cache-only memory access: distributed memories used as caches with no memory hierarchy.</td></tr>
+      <tr><td class="k">Cycle stealing</td><td>DMA that takes the bus for one word at a time, returning it to the CPU afterwards.</td></tr>
+      <tr><td class="k">DMA</td><td>Direct memory access: transfer between peripheral and memory without CPU interaction.</td></tr>
+      <tr><td class="k">Forwarding</td><td>Supplying a result from one pipeline stage directly to another, bypassing write-back.</td></tr>
+      <tr><td class="k">Handshaking</td><td>Asynchronous protocol with a return control line that acknowledges the transfer.</td></tr>
+      <tr><td class="k">Hazard</td><td>Condition that prevents the next instruction from executing in its designated cycle.</td></tr>
+      <tr><td class="k">Interrupt latency</td><td>Time between the generation of an interrupt and its handling.</td></tr>
+      <tr><td class="k">I/O command</td><td>Function code sent to an interface: control, test, read or write.</td></tr>
+      <tr><td class="k">I/O processor</td><td>Processor with local memory that executes I/O programs independently of the CPU.</td></tr>
+      <tr><td class="k">ISR</td><td>Interrupt service routine: the code that services an interrupt.</td></tr>
+      <tr><td class="k">IVT</td><td>Interrupt vector table: a table of handler addresses indexed by exception number.</td></tr>
+      <tr><td class="k">Mailbox</td><td>Shared memory block plus flag, used by CPU and IOP to exchange messages.</td></tr>
+      <tr><td class="k">Maskable interrupt</td><td>Interrupt the CPU may disable or ignore temporarily.</td></tr>
+      <tr><td class="k">Memory-mapped I/O</td><td>I/O registers placed in the memory address space and accessed by ordinary instructions.</td></tr>
+      <tr><td class="k">MIMD / SIMD / MISD / SISD</td><td>Flynn&rsquo;s four classes, defined by the number of instruction and data streams.</td></tr>
+      <tr><td class="k">NUMA</td><td>Non-uniform memory access: access time depends on data location.</td></tr>
+      <tr><td class="k">Peripheral</td><td>External device connected to the computer but not part of its core architecture.</td></tr>
+      <tr><td class="k">Polling</td><td>Repeatedly testing a device status register to detect readiness.</td></tr>
+      <tr><td class="k">Port</td><td>An address in the isolated I/O address space.</td></tr>
+      <tr><td class="k">Programmed I/O</td><td>CPU-driven transfer in which the processor issues the command and waits for completion.</td></tr>
+      <tr><td class="k">Speedup</td><td>Ratio of original to improved execution time.</td></tr>
+      <tr><td class="k">Stall</td><td>Idle cycle inserted in a pipeline because an instruction cannot proceed.</td></tr>
+      <tr><td class="k">Strobe</td><td>Single control line used to time an asynchronous transfer.</td></tr>
+      <tr><td class="k">Synchronous transfer</td><td>Transfer between units sharing a common clock.</td></tr>
+      <tr><td class="k">Throughput</td><td>Work completed per unit time.</td></tr>
+      <tr><td class="k">Trap</td><td>Internal hardware interrupt caused by an instruction error.</td></tr>
+      <tr><td class="k">UMA</td><td>Uniform memory access: one shared memory with equal access time for all processors.</td></tr>
+    </tbody>
+  </table>

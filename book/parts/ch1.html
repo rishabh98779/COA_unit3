@@ -1,0 +1,517 @@
+<section class="chapter">
+  <span class="anchor">##a-ch1##</span>
+  <div class="banner">
+    <div class="kicker">Part 1 &nbsp;&middot;&nbsp; Lecture 3.1.1 &nbsp;&middot;&nbsp; CO4</div>
+    <svg class="icon" width="86" height="46" viewBox="0 0 86 46">
+      <rect x="2" y="12" width="22" height="22" rx="3" fill="none" stroke="#5FB3BC" stroke-width="1.6"/>
+      <rect x="62" y="12" width="22" height="22" rx="3" fill="none" stroke="#5FB3BC" stroke-width="1.6"/>
+      <line x1="26" y1="23" x2="60" y2="23" stroke="#DE7A2E" stroke-width="1.8"/>
+      <path d="M60 23 l-6 -3.5 v7 z" fill="#DE7A2E"/>
+      <line x1="13" y1="6" x2="13" y2="12" stroke="#8FD0D6" stroke-width="1.4"/>
+      <line x1="73" y1="34" x2="73" y2="40" stroke="#8FD0D6" stroke-width="1.4"/>
+    </svg>
+    <h1>Peripheral Devices, I/O Interfaces<br>and Asynchronous Data Transfer</h1>
+  </div>
+
+  <p class="lead">A computer that cannot talk to the outside world is a calculator with an expensive
+  case. Everything a program produces has to leave the machine, and everything it consumes has to enter
+  it. This part studies the machinery that makes that traffic possible: the <b>peripheral devices</b>, the
+  <b>interface</b> that adapts them to the system bus, and the <b>asynchronous protocols</b> (strobe and
+  handshaking) that let two units exchange a data word when they do not share a clock.</p>
+
+  <h2 class="sec"><span class="anchor">##a-1-1##</span><span class="n">1.1</span> The Input&ndash;Output Subsystem</h2>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; I/O subsystem</div>
+    <p style="margin-bottom:0">The <b>input&ndash;output subsystem</b> (I/O subsystem) of a computer provides an
+    efficient mode of communication between the <b>central system</b> and the <b>outside environment</b>.
+    Programs and data must be entered into computer memory for processing, and the results obtained from
+    computations must be recorded or displayed for the user.</p>
+  </div>
+
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 330" width="100%">
+        <defs>
+          <marker id="f11a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#0E7C86"/></marker>
+          <marker id="f11b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#5B6876"/></marker>
+        </defs>
+        <rect x="26" y="34" width="140" height="66" rx="7" fill="#0E2740"/>
+        <text x="96" y="63" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">CPU</text>
+        <text x="96" y="82" text-anchor="middle" font-size="11.5" fill="#9FD3D9">central processor</text>
+
+        <rect x="26" y="212" width="140" height="66" rx="7" fill="#0E2740"/>
+        <text x="96" y="241" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">MEMORY</text>
+        <text x="96" y="260" text-anchor="middle" font-size="11.5" fill="#9FD3D9">unit</text>
+
+        <rect x="212" y="30" width="30" height="266" rx="4" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+        <line x1="221" y1="34" x2="221" y2="292" stroke="#0E7C86" stroke-width="1.2"/>
+        <line x1="227" y1="34" x2="227" y2="292" stroke="#0E7C86" stroke-width="1.2"/>
+        <line x1="233" y1="34" x2="233" y2="292" stroke="#0E7C86" stroke-width="1.2"/>
+        <text x="193" y="163" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0A5F67"
+              transform="rotate(-90 193 163)">SYSTEM BUS</text>
+
+        <line x1="166" y1="67" x2="212" y2="67" stroke="#5B6876" stroke-width="1.6" marker-start="url(#f11b)" marker-end="url(#f11b)"/>
+        <line x1="166" y1="245" x2="212" y2="245" stroke="#5B6876" stroke-width="1.6" marker-start="url(#f11b)" marker-end="url(#f11b)"/>
+
+        <g font-size="14" font-weight="600">
+          <rect x="300" y="40" width="122" height="56" rx="6" fill="#fff" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="361" y="65" text-anchor="middle" font-size="12.6" fill="#0A5F67">I/O INTERFACE</text>
+          <text x="361" y="83" text-anchor="middle" font-size="11" font-weight="400" fill="#5B6876">unit 1</text>
+
+          <rect x="300" y="138" width="122" height="56" rx="6" fill="#fff" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="361" y="163" text-anchor="middle" font-size="12.6" fill="#0A5F67">I/O INTERFACE</text>
+          <text x="361" y="181" text-anchor="middle" font-size="11" font-weight="400" fill="#5B6876">unit 2</text>
+
+          <rect x="300" y="236" width="122" height="56" rx="6" fill="#fff" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="361" y="261" text-anchor="middle" font-size="12.6" fill="#0A5F67">I/O INTERFACE</text>
+          <text x="361" y="279" text-anchor="middle" font-size="11" font-weight="400" fill="#5B6876">unit 3</text>
+        </g>
+        <line x1="242" y1="68" x2="298" y2="68" stroke="#0E7C86" stroke-width="1.6" marker-start="url(#f11a)" marker-end="url(#f11a)"/>
+        <line x1="242" y1="166" x2="298" y2="166" stroke="#0E7C86" stroke-width="1.6" marker-start="url(#f11a)" marker-end="url(#f11a)"/>
+        <line x1="242" y1="264" x2="298" y2="264" stroke="#0E7C86" stroke-width="1.6" marker-start="url(#f11a)" marker-end="url(#f11a)"/>
+
+        <g font-size="13.5" font-weight="600">
+          <rect x="472" y="40" width="196" height="56" rx="6" fill="#F7F9FB" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="570" y="73" text-anchor="middle" fill="#17395C">KEYBOARD</text>
+          <rect x="472" y="138" width="196" height="56" rx="6" fill="#F7F9FB" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="570" y="171" text-anchor="middle" fill="#17395C">PRINTER</text>
+          <rect x="472" y="236" width="196" height="56" rx="6" fill="#F7F9FB" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="570" y="269" text-anchor="middle" fill="#17395C">MAGNETIC DISK</text>
+        </g>
+        <g stroke="#5B6876" stroke-width="1.6" marker-start="url(#f11b)" marker-end="url(#f11b)">
+          <line x1="424" y1="68" x2="470" y2="68"/>
+          <line x1="424" y1="166" x2="470" y2="166"/>
+          <line x1="424" y1="264" x2="470" y2="264"/>
+        </g>
+        <text x="350" y="318" text-anchor="middle" font-size="11.5" fill="#5B6876" font-style="italic">every peripheral reaches the processor only through its interface and the I/O bus</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.1</b> &mdash; The I/O subsystem. The CPU and memory sit on the system bus; each
+    peripheral is attached through its own interface unit, which converts signals, matches speeds and
+    executes the I/O command.</figcaption>
+  </figure>
+
+  <p>The definition hides an important point. The CPU does not actually <i>process</i> I/O data: it moves
+  it. Binary information received from an external device is stored in the memory unit, and information
+  sent to an external device originates in the memory unit. The CPU merely examines, transforms and routes
+  it. So the <b>source and the destination of every I/O transfer are always memory</b>, even when the CPU
+  appears to be in the middle of the conversation.</p>
+
+  <div class="box analogy">
+    <div class="box-title">Analogy &mdash; the office reception desk</div>
+    <p style="margin-bottom:0">Think of memory as the filing room, the CPU as the manager, and the I/O
+    subsystem as the reception desk. Visitors (data) never walk into the filing room themselves; reception
+    (the interface) converts what they say into the office's language, queues it, and hands it to the
+    manager at the right moment. The manager decides what it means, but the paper ends up in the files.</p>
+  </div>
+
+  <p>Read the figure from right to left. A device such as a keyboard produces a slow, irregular, usually
+  non-binary electrical signal. The interface unit in the middle converts it into a bus-compatible word,
+  holds it until the bus is free, and reports status. The bus delivers it to memory. Notice that the CPU
+  is only one of the users of that bus &mdash; in later parts of this unit the DMA controller and the I/O
+  processor will also drive it, which is exactly why the bus needs arbitration.</p>
+
+  <h2 class="sec"><span class="anchor">##a-1-2##</span><span class="n">1.2</span> Peripheral Devices: Definition and Role</h2>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; peripheral device</div>
+    <p style="margin-bottom:0">External hardware devices that are connected to a computer but are
+    <b>not part of its core architecture</b> are called <b>peripheral devices</b> or <b>peripherals</b>.
+    They typically handle input, output, or both, and are therefore also known as <b>input&ndash;output
+    (I/O) devices</b>. While not essential for a computer to perform its basic operations, peripherals
+    enhance the user&rsquo;s experience by expanding the system&rsquo;s capabilities.</p>
+  </div>
+
+  <p>Two phrases in that definition deserve attention. <b>&ldquo;Not part of its core architecture&rdquo;</b>
+  means a machine can execute programs with only a CPU and memory; peripherals add capability, not
+  existence. <b>&ldquo;External&rdquo;</b> means they are outside the processor&ndash;memory core and therefore
+  must be reached through the interface and the bus. Common examples are keyboards, mice, printers and
+  external drives.</p>
+
+  <div class="box key">
+    <div class="box-title">Why peripherals are hard to connect</div>
+    <p style="margin-bottom:0">Peripherals are <b>electromechanical and electromagnetic</b> devices whose
+    manner of operation is completely different from the CPU and memory, which are purely electronic.
+    A motor turning a disk, a key closing a contact, or an LED being driven are all physical events
+    measured in milliseconds, while the processor operates in nanoseconds. Section&nbsp;1.5 turns this
+    single sentence into the design requirements of the interface.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-1-3##</span><span class="n">1.3</span> Classification of Peripheral Devices</h2>
+
+  <p>Peripherals are classified into four functional types: <b>input</b>, <b>output</b>, <b>storage</b> and
+  <b>communication</b> devices.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 300" width="100%">
+        <rect x="250" y="16" width="200" height="46" rx="7" fill="#0E2740"/>
+        <text x="350" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">PERIPHERAL DEVICES</text>
+        <path d="M350 62 v22 M92 84 H608 M92 84 v22 M264 84 v22 M436 84 v22 M608 84 v22"
+              fill="none" stroke="#0E7C86" stroke-width="1.6"/>
+        <g font-size="13.5" font-weight="700">
+          <rect x="26" y="106" width="132" height="44" rx="6" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="92" y="133" text-anchor="middle" fill="#0A5F67">INPUT</text>
+          <rect x="198" y="106" width="132" height="44" rx="6" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="264" y="133" text-anchor="middle" fill="#0A5F67">OUTPUT</text>
+          <rect x="370" y="106" width="132" height="44" rx="6" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="436" y="133" text-anchor="middle" fill="#0A5F67">STORAGE</text>
+          <rect x="542" y="106" width="132" height="44" rx="6" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="608" y="133" text-anchor="middle" fill="#0A5F67">COMMUNICATION</text>
+        </g>
+        <g font-size="12" fill="#1C2530" text-anchor="middle">
+          <text x="92" y="172">Keyboard</text><text x="92" y="192">Mouse</text>
+          <text x="92" y="212">Scanner</text><text x="92" y="232">Microphone</text>
+          <text x="264" y="172">Monitor</text><text x="264" y="192">Printer</text>
+          <text x="264" y="212">Speaker</text>
+          <text x="436" y="172">Hard drive</text><text x="436" y="192">USB drive</text>
+          <text x="436" y="212">Memory card</text><text x="436" y="232">External HDD</text>
+          <text x="608" y="172">Modem</text><text x="608" y="192">Network card</text>
+          <text x="608" y="212">Router</text>
+        </g>
+        <g stroke="#DE7A2E" stroke-width="1.4" stroke-dasharray="3 3">
+          <line x1="92" y1="150" x2="92" y2="160"/><line x1="264" y1="150" x2="264" y2="160"/>
+          <line x1="436" y1="150" x2="436" y2="160"/><line x1="608" y1="150" x2="608" y2="160"/>
+        </g>
+        <text x="350" y="272" text-anchor="middle" font-size="11.5" fill="#5B6876" font-style="italic">
+          direction of information flow: in for input, out for output, both for storage and communication</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.2</b> &mdash; The four classes of peripheral devices with the examples named in the
+    lecture. Storage and communication devices move information in both directions, which is why they are
+    sometimes also called input&ndash;output devices.</figcaption>
+  </figure>
+
+  <h3 class="sub">1.3.1 Input devices</h3>
+  <div class="box def">
+    <div class="box-title">Definition &mdash; input device</div>
+    <p style="margin-bottom:0">An <b>input device</b> is a device that converts incoming data and
+    instructions into a <b>pattern of electrical signals in binary code</b> that is comprehensible to a
+    digital computer.</p>
+  </div>
+  <ul class="tight">
+    <li><b>Keyboard</b> &mdash; allows users to enter text and commands into a computer system.</li>
+    <li><b>Mouse</b> &mdash; allows users to control the cursor on a computer screen.</li>
+    <li><b>Scanner</b> &mdash; allows users to convert physical documents and images into digital files.</li>
+    <li><b>Microphone</b> &mdash; allows users to record audio.</li>
+  </ul>
+
+  <h3 class="sub">1.3.2 Output devices</h3>
+  <div class="box def">
+    <div class="box-title">Definition &mdash; output device</div>
+    <p style="margin-bottom:0">An <b>output device</b> is generally the reverse of the input process and
+    translates digitized signals into a form intelligible to the user. Output devices are also used for
+    sending data from one computer system to another.</p>
+  </div>
+  <ul class="tight">
+    <li><b>Monitor</b> &mdash; displays visual information from a computer system.</li>
+    <li><b>Printer</b> &mdash; produces physical copies of documents or images.</li>
+    <li><b>Speaker</b> &mdash; produces audio.</li>
+  </ul>
+
+  <h3 class="sub">1.3.3 Storage devices</h3>
+  <p>Storage devices store the data in the system that is required for performing any operation in the
+  system. The storage device is one of the most required devices and also provides better compatibility.</p>
+  <ul class="tight">
+    <li><b>Hard drive</b> &mdash; stores data and files on a computer system.</li>
+    <li><b>USB drive</b> &mdash; a small, portable storage device that connects to a computer system to
+    provide additional storage space.</li>
+    <li><b>Memory card</b> &mdash; a small, portable storage device commonly used in digital cameras and
+    smartphones.</li>
+    <li><b>External hard drive</b> &mdash; a storage device that connects to a computer system to provide
+    additional storage space.</li>
+  </ul>
+
+  <h3 class="sub">1.3.4 Communication devices</h3>
+  <p>Communication devices are hardware devices that enable data exchange between computer systems or
+  networks.</p>
+  <ul class="tight">
+    <li><b>Modem</b> &mdash; allows a computer system to connect to the internet.</li>
+    <li><b>Network card</b> &mdash; allows a computer system to connect to a network.</li>
+    <li><b>Router</b> &mdash; allows multiple devices to connect to a network.</li>
+  </ul>
+
+  <table class="tbl">
+    <thead><tr><th style="width:16%">Class</th><th style="width:30%">Function</th><th style="width:26%">Examples</th><th>Information direction</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Input</td><td>Converts incoming data and instructions into binary electrical signals the computer can understand.</td><td>Keyboard, mouse, scanner, microphone</td><td>Outside world &rarr; computer</td></tr>
+      <tr><td class="k">Output</td><td>Translates digitized signals back into a form intelligible to the user (or to another system).</td><td>Monitor, printer, speaker</td><td>Computer &rarr; outside world</td></tr>
+      <tr><td class="k">Storage</td><td>Stores data required for performing operations; provides capacity and compatibility.</td><td>Hard drive, USB drive, memory card, external HDD</td><td>Both</td></tr>
+      <tr><td class="k">Communication</td><td>Enables data exchange between computer systems or networks.</td><td>Modem, network card, router</td><td>Both (system &harr; network)</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="anchor">##a-1-4##</span><span class="n">1.4</span> Importance of Peripheral Devices</h2>
+
+  <p>Peripheral devices are important because they enhance the functionality of a computer. The lecture
+  lists six reasons, and each maps to one of the four classes above.</p>
+
+  <div class="kv">
+    <div class="card"><div class="t">Enhanced functionality</div>
+      <p style="margin:0;font-size:9.2pt">Peripherals expand a computer&rsquo;s capabilities, enabling it to
+      perform tasks far beyond arithmetic.</p></div>
+    <div class="card o"><div class="t">User interaction</div>
+      <p style="margin:0;font-size:9.2pt">Input devices such as keyboards and mice let users control and
+      interact with the system.</p></div>
+  </div>
+  <div class="kv">
+    <div class="card n"><div class="t">Data output</div>
+      <p style="margin:0;font-size:9.2pt">Output devices such as monitors and printers display or present
+      processed data in usable form.</p></div>
+    <div class="card"><div class="t">Data storage</div>
+      <p style="margin:0;font-size:9.2pt">Storage devices ensure important data is saved and can be
+      accessed or backed up when needed.</p></div>
+  </div>
+  <div class="kv">
+    <div class="card o"><div class="t">Communication</div>
+      <p style="margin:0;font-size:9.2pt">Communication devices enable network connectivity, allowing the
+      computer to communicate with other systems or networks.</p></div>
+    <div class="card n"><div class="t">Increased efficiency</div>
+      <p style="margin:0;font-size:9.2pt">Peripherals improve the overall efficiency and usability of the
+      computer by adding specialised functions.</p></div>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-1-5##</span><span class="n">1.5</span> The Input&ndash;Output Interface</h2>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; I/O interface</div>
+    <p style="margin-bottom:0">The <b>input&ndash;output interface</b> provides a method for transferring
+    information between <b>internal storage</b> and <b>external I/O devices</b>. Peripherals connected to a
+    computer need special communication links for interfacing them with the central processing unit.</p>
+  </div>
+
+  <p>The word &ldquo;special&rdquo; is justified by four major differences between a peripheral and the CPU
+  or memory. These four differences are the complete justification for the existence of the interface.</p>
+
+  <ol class="steps">
+    <li><b>Different physical nature.</b> Peripherals are electromechanical and electromagnetic devices
+    and their manner of operation is different from the operation of the CPU and memory, which are
+    electronic devices. Therefore, a <b>conversion of signal values</b> may be required.</li>
+    <li><b>Different speed.</b> The data transfer rate of peripherals is usually slower than the transfer
+    rate of the CPU, so a <b>synchronisation mechanism</b> may be needed.</li>
+    <li><b>Different data format.</b> Data codes and formats in peripherals differ from the word format in
+    the CPU and memory, so <b>format conversion</b> (serial/parallel, code conversion, bit width) is
+    needed.</li>
+    <li><b>Different operating modes.</b> The operating modes of peripherals are different from each other
+    and each must be controlled so as not to disturb the operation of other peripherals connected to the
+    CPU. The interface therefore provides <b>isolation and individual control</b>.</li>
+  </ol>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 290" width="100%">
+        <defs>
+          <marker id="f13a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+        </defs>
+        <rect x="24" y="96" width="132" height="96" rx="7" fill="#0E2740"/>
+        <text x="90" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">CPU +</text>
+        <text x="90" y="156" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">MEMORY</text>
+        <text x="90" y="176" text-anchor="middle" font-size="10.5" fill="#9FD3D9">electronic &#183; fast &#183; 32-bit word</text>
+
+        <rect x="252" y="66" width="196" height="156" rx="8" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.8"/>
+        <text x="350" y="92" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0A5F67">I/O INTERFACE</text>
+        <text x="350" y="118" text-anchor="middle" font-size="11.8" fill="#123245">signal conversion</text>
+        <text x="350" y="138" text-anchor="middle" font-size="11.8" fill="#123245">speed synchronisation</text>
+        <text x="350" y="158" text-anchor="middle" font-size="11.8" fill="#123245">code / format conversion</text>
+        <text x="350" y="178" text-anchor="middle" font-size="11.8" fill="#123245">device selection &amp; control</text>
+        <text x="350" y="205" text-anchor="middle" font-size="11" fill="#0A5F67" font-weight="600">status &#183; data &#183; control registers</text>
+
+        <rect x="516" y="96" width="160" height="96" rx="7" fill="#F7F9FB" stroke="#C7D3DE" stroke-width="1.5"/>
+        <text x="596" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#17395C">PERIPHERAL</text>
+        <text x="596" y="158" text-anchor="middle" font-size="11" fill="#5B6876">electromechanical</text>
+        <text x="596" y="176" text-anchor="middle" font-size="11" fill="#5B6876">slow, serial, analogue</text>
+
+        <line x1="158" y1="144" x2="248" y2="144" stroke="#0E7C86" stroke-width="2.4" marker-end="url(#f13a)"/>
+        <text x="203" y="134" text-anchor="middle" font-size="10.5" fill="#0A5F67">bus word</text>
+        <line x1="452" y1="144" x2="512" y2="144" stroke="#0E7C86" stroke-width="2.4" marker-end="url(#f13a)"/>
+        <text x="482" y="134" text-anchor="middle" font-size="10.5" fill="#0A5F67">device signal</text>
+        <text x="350" y="256" text-anchor="middle" font-size="11.5" font-style="italic" fill="#5B6876">
+          the interface is the translator between two incompatible worlds</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.3</b> &mdash; The interface as a translator. It converts signal levels and codes,
+    absorbs the speed difference, and isolates each peripheral so that one slow or faulty device cannot
+    disturb the rest of the system.</figcaption>
+  </figure>
+
+  <p>From an examination point of view, learn the four differences as a numbered list &mdash; they are asked
+  directly as &ldquo;Why is an I/O interface required?&rdquo; The four answers are: signal conversion,
+  synchronisation, data-code/format matching, and independent control of devices with different operating
+  modes.</p>
+
+  <h2 class="sec"><span class="anchor">##a-1-6##</span><span class="n">1.6</span> The I/O Bus and the I/O Command</h2>
+
+  <p>A typical communication link between the processor and several peripherals is shown in
+  Figure&nbsp;1.4. The link consists of the <b>I/O bus</b>, the <b>interface units</b>, and the
+  <b>peripherals</b> themselves.</p>
+
+  <p>The I/O bus consists of three groups of lines:</p>
+  <ul class="tight">
+    <li><b>Data lines</b> &mdash; carry the actual information (the word) between the processor and the
+    device interface.</li>
+    <li><b>Address lines</b> &mdash; select which interface (and therefore which device) is being
+    addressed.</li>
+    <li><b>Control lines</b> &mdash; carry the function to be performed and the timing signals (read,
+    write, interrupt request, and so on).</li>
+  </ul>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; I/O command</div>
+    <p style="margin-bottom:0">The <b>interface selected</b> by the address responds to the
+    <b>function code</b> and proceeds to execute it. This function code is referred to as an
+    <b>I/O command</b> and is in essence an instruction that is executed in the interface and its
+    attached peripheral unit.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 320" width="100%">
+        <defs>
+          <marker id="f14a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#5B6876"/></marker>
+          <marker id="f14b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#0E7C86"/></marker>
+        </defs>
+        <rect x="20" y="24" width="130" height="52" rx="6" fill="#0E2740"/>
+        <text x="85" y="56" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">PROCESSOR</text>
+        <rect x="20" y="246" width="130" height="52" rx="6" fill="#0E2740"/>
+        <text x="85" y="278" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">MEMORY</text>
+
+        <rect x="180" y="24" width="30" height="274" rx="3" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.3"/>
+        <line x1="190" y1="28" x2="190" y2="294" stroke="#0E7C86" stroke-width="1.1"/>
+        <line x1="200" y1="28" x2="200" y2="294" stroke="#0E7C86" stroke-width="1.1"/>
+        <text x="194" y="16" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0A5F67">I/O BUS</text>
+        <text x="170" y="220" text-anchor="middle" font-size="10.5" fill="#0A5F67" transform="rotate(-90 170 220)">data / address / control</text>
+
+        <line x1="150" y1="50" x2="178" y2="50" stroke="#5B6876" stroke-width="1.5" marker-end="url(#f14a)"/>
+        <line x1="150" y1="272" x2="178" y2="272" stroke="#5B6876" stroke-width="1.5" marker-end="url(#f14a)"/>
+
+        <g font-size="12.5" font-weight="600">
+          <rect x="252" y="36" width="112" height="58" rx="6" fill="#fff" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="308" y="60" text-anchor="middle" fill="#0A5F67">INTERFACE</text>
+          <text x="308" y="78" text-anchor="middle" font-size="10.5" font-weight="400" fill="#5B6876">address decoder</text>
+
+          <rect x="252" y="132" width="112" height="58" rx="6" fill="#fff" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="308" y="156" text-anchor="middle" fill="#0A5F67">INTERFACE</text>
+          <text x="308" y="174" text-anchor="middle" font-size="10.5" font-weight="400" fill="#5B6876">status + data</text>
+
+          <rect x="252" y="228" width="112" height="58" rx="6" fill="#fff" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="308" y="252" text-anchor="middle" fill="#0A5F67">INTERFACE</text>
+          <text x="308" y="270" text-anchor="middle" font-size="10.5" font-weight="400" fill="#5B6876">control logic</text>
+        </g>
+        <g stroke="#0E7C86" stroke-width="1.5" marker-start="url(#f14b)" marker-end="url(#f14b)">
+          <line x1="210" y1="65" x2="250" y2="65"/>
+          <line x1="210" y1="161" x2="250" y2="161"/>
+          <line x1="210" y1="257" x2="250" y2="257"/>
+        </g>
+        <g stroke="#5B6876" stroke-width="1.5" marker-start="url(#f14a)" marker-end="url(#f14a)">
+          <line x1="364" y1="65" x2="430" y2="65"/>
+          <line x1="364" y1="161" x2="430" y2="161"/>
+          <line x1="364" y1="257" x2="430" y2="257"/>
+        </g>
+        <g font-size="12.5" font-weight="600" fill="#17395C" text-anchor="middle">
+          <rect x="432" y="40" width="128" height="48" rx="6" fill="#F7F9FB" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="496" y="69">TERMINAL</text>
+          <rect x="432" y="137" width="128" height="48" rx="6" fill="#F7F9FB" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="496" y="166">PRINTER</text>
+          <rect x="432" y="233" width="128" height="48" rx="6" fill="#F7F9FB" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="496" y="262">MAGNETIC DISK</text>
+        </g>
+        <text x="580" y="69" font-size="11" fill="#5B6876">device 1</text>
+        <text x="580" y="166" font-size="11" fill="#5B6876">device 2</text>
+        <text x="580" y="262" font-size="11" fill="#5B6876">device 3</text>
+        <text x="400" y="316" text-anchor="middle" font-size="10.6" font-style="italic" fill="#5B6876">
+          the disk, printer and terminal appear in practically every general-purpose computer</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.4</b> &mdash; Connection of the I/O bus to input&ndash;output devices. The processor
+    selects an interface by address, sends a function code (the I/O command) over the control lines, and the
+    selected interface executes it for its attached peripheral.</figcaption>
+  </figure>
+
+  <p>Operation of the link is a three-step conversation. First, the processor places a device address on
+  the address lines and a function code on the control lines. Second, every interface compares the address
+  with its own; only the matching interface responds, decodes the function, and drives its peripheral.
+  Third, data moves over the data lines while the interface reports status (busy, ready, error) so that the
+  processor can decide what to do next.</p>
+
+  <h2 class="sec"><span class="anchor">##a-1-7##</span><span class="n">1.7</span> Three Ways of Organising Memory and I/O Buses</h2>
+
+  <p>There are three ways in which computer buses can be used to communicate with memory and I/O:</p>
+  <ol class="tight">
+    <li>Use <b>two separate buses</b>, one for memory and the other for I/O.</li>
+    <li>Use <b>one common bus</b> for both memory and I/O but have <b>separate control lines</b> for each.</li>
+    <li>Use <b>one common bus</b> for memory and I/O with <b>common control lines</b>.</li>
+  </ol>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 300" width="100%">
+        <g font-size="12" font-weight="600">
+          <!-- panel 1 -->
+          <text x="112" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0E2740">(a) two separate buses</text>
+          <rect x="20" y="30" width="80" height="40" rx="4" fill="#0E2740"/>
+          <text x="60" y="55" text-anchor="middle" fill="#fff" font-size="11.5">CPU</text>
+          <rect x="14" y="96" width="186" height="16" rx="3" fill="#E7F3F4" stroke="#0E7C86"/>
+          <text x="107" y="126" text-anchor="middle" font-size="10.5" fill="#0A5F67">memory bus</text>
+          <rect x="14" y="140" width="186" height="16" rx="3" fill="#FDF1E6" stroke="#DE7A2E"/>
+          <text x="107" y="170" text-anchor="middle" font-size="10.5" fill="#B35F17">I/O bus</text>
+          <rect x="24" y="186" width="76" height="38" rx="4" fill="#F7F9FB" stroke="#C7D3DE"/>
+          <text x="62" y="210" text-anchor="middle" font-size="11" fill="#17395C">MEMORY</text>
+          <rect x="120" y="186" width="76" height="38" rx="4" fill="#F7F9FB" stroke="#C7D3DE"/>
+          <text x="158" y="210" text-anchor="middle" font-size="11" fill="#17395C">I/O</text>
+          <line x1="62" y1="70" x2="62" y2="94" stroke="#5B6876"/><line x1="62" y1="112" x2="62" y2="184" stroke="#5B6876"/>
+          <line x1="158" y1="70" x2="158" y2="138" stroke="#5B6876"/><line x1="158" y1="156" x2="158" y2="184" stroke="#5B6876"/>
+
+          <!-- panel 2 -->
+          <text x="350" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0E2740">(b) one bus, separate control</text>
+          <rect x="258" y="30" width="80" height="40" rx="4" fill="#0E2740"/>
+          <text x="298" y="55" text-anchor="middle" fill="#fff" font-size="11.5">CPU</text>
+          <rect x="252" y="96" width="186" height="16" rx="3" fill="#E7F3F4" stroke="#0E7C86"/>
+          <rect x="252" y="118" width="186" height="14" rx="3" fill="#FDF1E6" stroke="#DE7A2E"/>
+          <text x="345" y="152" text-anchor="middle" font-size="10.5" fill="#5B6876">common data + address, separate read/write</text>
+          <rect x="262" y="186" width="76" height="38" rx="4" fill="#F7F9FB" stroke="#C7D3DE"/>
+          <text x="300" y="210" text-anchor="middle" font-size="11" fill="#17395C">MEMORY</text>
+          <rect x="358" y="186" width="76" height="38" rx="4" fill="#F7F9FB" stroke="#C7D3DE"/>
+          <text x="396" y="210" text-anchor="middle" font-size="11" fill="#17395C">I/O</text>
+          <line x1="298" y1="70" x2="298" y2="94" stroke="#5B6876"/><line x1="298" y1="112" x2="298" y2="184" stroke="#5B6876"/>
+          <line x1="396" y1="70" x2="396" y2="94" stroke="#5B6876"/><line x1="396" y1="132" x2="396" y2="184" stroke="#5B6876"/>
+
+          <!-- panel 3 -->
+          <text x="588" y="18" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0E2740">(c) one bus, common control</text>
+          <rect x="496" y="30" width="80" height="40" rx="4" fill="#0E2740"/>
+          <text x="536" y="55" text-anchor="middle" fill="#fff" font-size="11.5">CPU</text>
+          <rect x="490" y="96" width="186" height="16" rx="3" fill="#E7F3F4" stroke="#0E7C86"/>
+          <rect x="490" y="118" width="186" height="14" rx="3" fill="#E7F3F4" stroke="#0E7C86"/>
+          <text x="583" y="152" text-anchor="middle" font-size="10.5" fill="#5B6876">one bus, one set of control lines</text>
+          <rect x="500" y="186" width="76" height="38" rx="4" fill="#F7F9FB" stroke="#C7D3DE"/>
+          <text x="538" y="210" text-anchor="middle" font-size="11" fill="#17395C">MEMORY</text>
+          <rect x="596" y="186" width="76" height="38" rx="4" fill="#F7F9FB" stroke="#C7D3DE"/>
+          <text x="634" y="210" text-anchor="middle" font-size="11" fill="#17395C">I/O</text>
+          <line x1="536" y1="70" x2="536" y2="94" stroke="#5B6876"/><line x1="536" y1="112" x2="536" y2="184" stroke="#5B6876"/>
+          <line x1="634" y1="70" x2="634" y2="94" stroke="#5B6876"/><line x1="634" y1="132" x2="634" y2="184" stroke="#5B6876"/>
+        </g>
+        <text x="350" y="262" text-anchor="middle" font-size="11.5" font-style="italic" fill="#5B6876">
+          separate buses give the highest bandwidth; one common bus is the cheapest and most common in small systems</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.5</b> &mdash; The three bus organisations named in the lecture: (a) two separate
+    buses, (b) one common bus with separate control lines, (c) one common bus with common control lines.
+    Organisation (a) is fastest but needs more pins; (c) needs the fewest lines but every transfer competes
+    for the same bus.</figcaption>
+  </figure>
+
+  <table class="tbl teal">
+    <thead><tr><th style="width:22%">Organisation</th><th style="width:34%">Description</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Two separate buses</td><td>One bus dedicated to memory, one to I/O.</td><td>Memory and I/O traffic never compete; highest cost and pin count.</td></tr>
+      <tr><td class="k">Common bus, separate control</td><td>Data and address lines shared; memory read/write and I/O read/write are distinct control lines.</td><td>Shared wiring with unambiguous control; the processor can tell memory and I/O cycles apart.</td></tr>
+      <tr><td class="k">Common bus, common control</td><td>The same control lines serve both memory and I/O.</td><td>Fewest lines; memory and I/O must be distinguished by address space (memory-mapped I/O).</td></tr>
+    </tbody>
+  </table>
+

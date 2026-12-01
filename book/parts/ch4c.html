@@ -1,0 +1,109 @@
+
+  <h2 class="sec"><span class="anchor">##a-4-13##</span><span class="n">4.13</span> Examination Preparation &mdash; Part 4</h2>
+
+  <h3 class="sub">A. Definitions to memorise</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:24%">Term</th><th>Statement</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Interrupt-driven I/O</td><td>A mode in which a peripheral or terminal requiring a transfer sends a signal that sets a program interrupt, and the processor enters an interrupt service routine at a time appropriate to the priority level.</td></tr>
+      <tr><td class="k">DMA</td><td>The transfer of data between a peripheral and memory without the interaction of the CPU, letting the peripheral manage the memory bus directly.</td></tr>
+      <tr><td class="k">Bus request (BR)</td><td>The signal by which the DMA controller asks the CPU for control of the buses.</td></tr>
+      <tr><td class="k">Bus grant (BG)</td><td>The signal by which the CPU releases the address, data, read and write lines (placing them in the high-impedance state) to the DMA controller.</td></tr>
+      <tr><td class="k">DMA burst</td><td>Transfer of a block of memory words at one time, with the bus held by the controller throughout.</td></tr>
+      <tr><td class="k">Cycle stealing</td><td>DMA transfer of one word at a time, after which control of the buses returns to the CPU.</td></tr>
+      <tr><td class="k">Word count register</td><td>Holds the number of words to be transferred, decremented after each transfer until zero, which indicates the end.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">B. Points to remember</h3>
+  <ul class="tight">
+    <li>Interrupt-driven I/O: the device initiates; the CPU is free until interrupted.</li>
+    <li>DMA: the controller initiates, the CPU grants the bus and then steps aside.</li>
+    <li>BR high &#8594; CPU completes the current instruction &#8594; tri-states its lines &#8594; BG high.</li>
+    <li>Three DMA registers: address (increment), word count (decrement), control (read/write).</li>
+    <li>DMA needs four pieces of information: direction, device address, memory start address, word count.</li>
+    <li>Burst = block transfer; cycle stealing = one word per bus acquisition.</li>
+    <li>The DMA controller raises an interrupt when the count reaches zero.</li>
+  </ul>
+
+  <h3 class="sub">C. Short-answer questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q1. What triggers a DMA request?</div>
+  <div class="a">The I/O device asks the DMA controller for a transfer; the controller then raises the bus request signal to the CPU.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q2. What is the high-impedance state and why is it used?</div>
+  <div class="a">It is the electrical state in which a driver is disconnected from the bus. The CPU puts its address, data and control lines in this state so that the DMA controller can drive the bus without contention.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q3. Name the three registers of a DMA controller and their functions.</div>
+  <div class="a">Address register &mdash; holds and increments the memory address; word count register &mdash; holds and decrements the number of words, zero indicating the end; control register &mdash; specifies the mode (read or write).</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q4. Differentiate DMA burst and cycle stealing.</div>
+  <div class="a">In burst mode the controller transfers an entire block of words while holding the bus, so the CPU is halted for the duration. In cycle stealing the controller transfers one word, returns the bus to the CPU, and requests it again for the next word, so the CPU is only slowed.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q5. Why is interrupt-driven I/O more efficient than programmed I/O?</div>
+  <div class="a">Because the CPU is not obliged to poll: it works on other tasks and is diverted only when the device signals readiness. This removes the busy-wait loop and gives a faster response to the event.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q6. List four advantages of DMA.</div>
+  <div class="a">Faster data transfer, reduced CPU overhead, improved system performance, and simplified software because peripherals handle transfers independently.</div></div>
+
+  <h3 class="sub">D. Medium-length questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q7. Explain the bus request and bus grant handshake in DMA.</div>
+  <div class="a">The DMA controller raises BR when it needs the bus. The CPU finishes the current instruction, places its address, data and read/write lines in the high-impedance state, and raises BG. The controller then drives the bus and moves data between memory and the device. When the word or block is finished it lowers BR, and the CPU lowers BG and resumes control. (Draw Figure&nbsp;4.5.)</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q8. Describe the DMA transfer sequence.</div>
+  <div class="a">The device raises a DMA request. The controller raises BR to the CPU. The CPU grants the bus and supplies the starting memory address, the word count and the control (read/write). The controller sends a DMA acknowledge to the device and moves the data, incrementing the address and decrementing the count for each word. When the count reaches zero the controller lowers BR and interrupts the CPU to report completion.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">6 marks</span>Q9. Explain the DMA controller block diagram.</div>
+  <div class="a">The controller contains an address register that specifies the memory location and is incremented after each word; a word count register that is decremented and reaches zero at the end of the transfer; a control register that selects read or write; and a bus interface with data buffering. DMA select chooses the controller and register select chooses the register. When BG = 0 the CPU accesses these registers; when BG = 1 the controller drives the bus between memory and I/O.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">6 marks</span>Q10. Compare programmed I/O, interrupt-driven I/O and DMA.</div>
+  <div class="a">Use the table of Section&nbsp;4.12. Key contrast: who initiates, how much CPU work per word, the data path, and the resulting speed. Programmed I/O is simplest but slowest; interrupt-driven I/O removes the busy-wait; DMA removes the CPU from the data path altogether and is the only viable choice for high-speed block devices.</div></div>
+
+  <h3 class="sub">E. Long-answer questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q11. Explain DMA in detail: concept, controller, transfer sequence, and modes of operation, with diagrams.</div>
+  <div class="a"><b>Plan:</b> definition and the limitation of CPU-bound transfer [2]; system block diagram with CPU, memory, DMA controller and device [2]; the BR/BG handshake [2]; the controller registers and the transfer sequence [2]; burst versus cycle stealing, with the statement that DMA steals memory cycles [2].</div></div>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q12. Explain interrupt-driven I/O with its basic operations and processing sequence, and state its advantages and disadvantages.</div>
+  <div class="a"><b>Plan:</b> definition and how the device raises the request [2]; the five basic operations (Figure&nbsp;4.2) [2]; the seven-step processing sequence from driver to return-from-interrupt [3]; input and output behaviour of the device [1]; advantages (fast, efficient) and disadvantages (complex low-level coding, integration effort, done by the OS/hardware vendor) [2].</div></div>
+
+  <h3 class="sub">F. Viva questions</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:46%">Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>Who is the master of the bus during DMA?</td><td>The DMA controller, for the duration of the granted transfer.</td></tr>
+      <tr><td>What happens to the CPU during a DMA burst?</td><td>It is halted or denied the bus, so it cannot use memory until the block completes.</td></tr>
+      <tr><td>Why must the CPU finish the current instruction before granting the bus?</td><td>To leave the machine in a consistent state, exactly as in interrupt handling.</td></tr>
+      <tr><td>What limits the maximum DMA transfer rate?</td><td>Memory and bus bandwidth, not the CPU, because the controller drives the bus.</td></tr>
+      <tr><td>How does the controller know when to stop?</td><td>The word count register reaches zero.</td></tr>
+      <tr><td>What is a cache coherence problem in DMA?</td><td>Memory is updated by the controller while a stale copy of the same data may still be in the cache, so the CPU could read old values unless coherence is maintained.</td></tr>
+      <tr><td>Can two DMA controllers share a bus?</td><td>Yes, with arbitration; it adds complexity, latency and potential contention.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">G. Conceptual questions</h3>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C1. Why is DMA described as &ldquo;stealing&rdquo; cycles rather than &ldquo;sharing&rdquo; them?</div>
+  <div class="a">Because the CPU loses memory cycles it would otherwise have used; the bus can serve only one master at a time, so every cycle granted to DMA is a cycle denied to the CPU.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C2. A disk transfers 512-word blocks. Which mode is appropriate and why?</div>
+  <div class="a">DMA burst (or cycle stealing if the CPU cannot be stopped for long). Programming 512 separate interrupts would cost far more than one setup plus one completion interrupt.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C3. Why does DMA usually end with an interrupt rather than a status poll?</div>
+  <div class="a">Because the CPU is doing other work during the transfer and must be told when the buffer is complete; polling would reintroduce the very waste DMA removes.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C4. What could go wrong if the address register did not increment?</div>
+  <div class="a">Every word would be written to the same memory location; the block would be corrupted and only the last word would survive.</div></div>
+
+  <div class="box exam">
+    <div class="box-title">Rapid revision &mdash; Part 4 in nine lines</div>
+    <ol class="tight" style="margin-bottom:0">
+      <li>Interrupt-driven I/O: the device initiates, the CPU serves in an ISR.</li>
+      <li>Five operations: read command, fetch, interrupt, request data, transfer.</li>
+      <li>DMA: device &harr; memory directly, CPU out of the data path.</li>
+      <li>BR/BG handshake; CPU tri-states its lines during the grant.</li>
+      <li>Address register increments; word count decrements; control selects read/write.</li>
+      <li>Sequence: request &#8594; BR &#8594; program &#8594; BG &#8594; acknowledge &#8594; transfer &#8594; interrupt.</li>
+      <li>Burst = whole block; cycle stealing = one word per grant.</li>
+      <li>Advantages: speed, less CPU overhead, simpler software.</li>
+      <li>Costs: complexity, bus contention, cache coherence, debugging.</li>
+    </ol>
+  </div>
+</section>
