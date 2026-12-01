@@ -20,7 +20,8 @@ body{
 }
 p{margin:0 0 7pt 0; text-align:justify; hyphens:auto}
 b,strong{font-weight:600;color:#12202E}
-code,.mono{font-family:'JBMono',monospace;font-size:.88em;background:#EEF2F6;padding:.5pt 3pt;border-radius:3px;color:#123245}
+code,.mono{font-family:'JBMono',monospace;font-size:.88em;background:#EEF2F6;padding:.5pt 3pt;border-radius:3px;color:#123245;box-decoration-break:clone}
+td code,td .mono{overflow-wrap:anywhere}
 
 /* chapter banner */
 .chapter{page-break-before:always}
@@ -191,3 +192,13 @@ h1.fm{font-size:20pt;color:var(--navy);font-weight:800;letter-spacing:-.3pt;marg
           break-inside:avoid;page-break-inside:avoid}
 .colophon .ct{font-family:'Inter';font-weight:600;font-size:10pt;letter-spacing:.3pt;color:#0E2340}
 .colophon .cs{font-size:8.2pt;color:#5B6876;margin-top:4pt;line-height:1.5}
+
+/* ghost part numeral inside chapter banners */
+.banner .bignum{position:absolute;right:-2pt;top:-12pt;font-family:Inter,sans-serif;font-size:66pt;
+  font-weight:800;line-height:1;letter-spacing:-2pt;color:rgba(255,255,255,.09);pointer-events:none}
+
+/* cover: bottom accent strip */
+.cover .edge{position:absolute;left:0;right:0;bottom:0;height:7pt;display:flex}
+.cover .edge span:nth-child(1){flex:0 0 46%;background:#0E7C86}
+.cover .edge span:nth-child(2){flex:0 0 22%;background:#DE7A2E}
+.cover .edge span:nth-child(3){flex:1;background:#17395C}

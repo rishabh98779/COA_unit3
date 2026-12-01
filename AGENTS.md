@@ -2,7 +2,7 @@
 
 ## Deliverables
 
-* `COA_Unit_3_Complete_Visual_Study_Book.pdf` — the finished 114-page book (A4, cover + 113 body pages).
+* `COA_Unit_3_Complete_Visual_Study_Book.pdf` — the finished 115-page book (A4, cover + 114 body pages).
 * `COA_Unit_3_Book_Source.zip` — editable source (HTML/CSS/SVG, build script, fonts). Unzips and rebuilds with `cd COA_Unit_3_Book_Source && python3 build.py`.
 
 ## Book source tree
@@ -26,8 +26,15 @@ Part order in the build: `front.html`, then all other `parts/*.html` sorted with
 * SVG marker ids must be unique book-wide (`f45a`, `f45b`, …) because all parts are
   concatenated into one document; duplicates silently redirect arrows.
 * Keep every figure `viewBox="0 0 700 H"` so all diagrams share one scale.
-* Anchors are stripped in a final extra render pass (`strip_anchors=True`) so `##a-x-y##`
-  never leaks into the PDF text layer; that pass is only used when the page count is unchanged.
+* Anchors are stripped with `strip_anchors=True` so `##a-x-y##` never leaks into the PDF text
+  layer. Marker spans still occupy a sliver of space, so pagination measured on a marked body is
+  off by a page here and there: `main()` therefore measures the marker-free body with
+  `probe_pages()` and re-renders until the numbers stop moving. Never trust `anchor_pages()`
+  alone for the final TOC.
+* Bookmarks are 1-based PyMuPDF pages, and printed page *N* is PyMuPDF page *N+1* (the cover is
+  page 1). `build_outline()` adds the +1; forgetting it silently shifts every bookmark by one page.
+* `fonts/*.ttf` are shipped pre-unpacked and copied into `build/` by `ensure_ttf()`, so the pack
+  rebuilds without the `brotli` dependency that fontTools needs to read woff2.
 * Chromium does **not** honour `break-after: avoid` on headings reliably — do not try to fix
   "orphan heading + big whitespace" with CSS; add prose (or move the figure above the
   paragraph) instead.

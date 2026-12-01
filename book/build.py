@@ -102,8 +102,9 @@ def chapter_ranges(pages, npages):
     return ranges
 
 
-def stamp(body_pdf, out_pdf):
-    pages, npages = anchor_pages(body_pdf)
+def stamp(body_pdf, out_pdf, pages=None):
+    found, npages = anchor_pages(body_pdf)
+    pages = pages or found
     ranges = chapter_ranges(pages, npages)
     doc = pymupdf.open(body_pdf)
     font_reg = os.path.join(BUILD, "Inter-Regular.ttf")
@@ -121,6 +122,24 @@ def stamp(body_pdf, out_pdf):
                 return lab
         return ""
 
+    tabs = []
+    for s, e, lab in ranges:
+        short = "A" if lab.startswith("Append") else lab.split()[1]
+        tabs.append((s, e, short))
+
+    def draw_tabs(page, printed):
+        x1 = W - 0.5
+        x0 = x1 - 13
+        for idx, (s, e, short) in enumerate(tabs):
+            y0 = 150 + idx * 33
+            active = s <= printed <= e
+            fill = teal if active else (0.905, 0.933, 0.949)
+            page.draw_rect(pymupdf.Rect(x0, y0, x1, y0 + 27), color=None, fill=fill, radius=0.22)
+            col = (1, 1, 1) if active else (0.44, 0.51, 0.57)
+            tw = pymupdf.get_text_length(short, fontname="helv", fontsize=7.4)
+            page.insert_text((x0 + 6 - tw / 2, y0 + 18), short, fontname="isemi",
+                             fontfile=font_semi, fontsize=7.4, color=col)
+
     for i, page in enumerate(doc):
         printed = i + 1
         # header
@@ -130,10 +149,11 @@ def stamp(body_pdf, out_pdf):
         if lab:
             w = pymupdf.get_text_length(lab.upper(), fontname="helv", fontsize=6.6)
             page.insert_text((right - w, 15 * 72 / 25.4), lab.upper(), fontname="ireg",
-                             fontfile=font_reg, fontsize=6.6, color=muted)
+                             fontfile=font_reg, fontsize=6.6, color=(0.055, 0.486, 0.525))
         page.draw_line(pymupdf.Point(left, 17.2 * 72 / 25.4),
                        pymupdf.Point(right, 17.2 * 72 / 25.4),
                        color=(0.86, 0.89, 0.92), width=0.6)
+        draw_tabs(page, printed)
         # footer
         page.draw_line(pymupdf.Point(left, H - 13.5 * 72 / 25.4),
                        pymupdf.Point(right, H - 13.5 * 72 / 25.4),
@@ -180,11 +200,43 @@ def build_outline():
     from toc import TOC
     out = []
     for level, title, anchor in TOC:
-        out.append([level + 1, title, anchor_page_global.get(anchor, 1)])
+        # +1: printed page N is PyMuPDF page N+1 because the cover is page 1
+        out.append([level + 1, title, anchor_page_global.get(anchor, 1) + 1])
     return out
 
 
 anchor_page_global = {}
+
+
+
+def _norm(t):
+    t = t.replace("\u2013", "-").replace("\u2014", "-").replace("\u00b7", ".")
+    return re.sub(r"[^a-z0-9]", "", t.lower())
+
+
+def probe_pages(body_pdf, guess, window=6):
+    """Read the real page of each contents entry from the rendered, marker-free body."""
+    from toc import TOC
+    doc = pymupdf.open(body_pdf)
+    texts = [_norm(p.get_text()) for p in doc]
+    out = dict(guess)
+    for _level, title, anchor in TOC:
+        p = guess.get(anchor)
+        if not p or p <= 10:
+            # front matter sits before the body of the book and its titles also
+            # appear inside the contents list, so text probing would match those
+            continue
+        t = re.sub(r"^(Part\s*\d+|Appendix\s*[A-H])\s*\u00b7\s*", "", title)
+        t = re.sub(r"^\d+(\.\d+)?\s+", "", t)
+        probe = _norm(t)[:26]
+        if len(probe) < 6:
+            continue
+        for delta in sorted(range(-window, window + 1), key=abs):
+            c = p + delta
+            if 1 <= c <= len(texts) and probe in texts[c - 1]:
+                out[anchor] = c
+                break
+    return out
 
 
 def ensure_ttf():
@@ -193,7 +245,11 @@ def ensure_ttf():
     for name in ("Inter-Regular", "Inter-SemiBold"):
         src = os.path.join(ROOT, "fonts", name + ".woff2")
         dst = os.path.join(BUILD, name + ".ttf")
-        if not os.path.exists(dst) and os.path.exists(src):
+        packed = os.path.join(ROOT, "fonts", name + ".ttf")
+        if not os.path.exists(dst) and os.path.exists(packed):
+            # shipped unpacked so the source rebuilds without the brotli dependency
+            shutil.copy(packed, dst)
+        elif not os.path.exists(dst) and os.path.exists(src):
             f = TTFont(src)
             f.flavor = None
             f.save(dst)
@@ -205,40 +261,34 @@ def main():
     fdst = os.path.join(BUILD, "fonts")
     if not os.path.exists(fdst):
         os.symlink(os.path.join(ROOT, "fonts"), fdst)
-    # pass 1: pagination with placeholder TOC
+
+    # pass 1: rough pagination, read from the invisible markers
     b1 = os.path.join(BUILD, "body1.pdf")
     build_body(None, b1)
     pages, n = anchor_pages(b1)
     print(f"pass1: {n} pages, {len(pages)} anchors")
-    # pass 2: real page numbers
-    b2 = os.path.join(BUILD, "body2.pdf")
-    build_body(pages, b2)
-    pages2, n2 = anchor_pages(b2)
-    if pages2 != pages:
-        diff = {k: (pages.get(k), pages2.get(k)) for k in set(pages) | set(pages2)
-                if pages.get(k) != pages2.get(k)}
-        print("pagination shifted, pass 3:", diff)
-        pages = pages2
-        b2 = os.path.join(BUILD, "body2.pdf")
-        build_body(pages, b2)
-        pages3, _ = anchor_pages(b2)
-        assert pages3 == pages, "unstable pagination"
-    # final pass: drop the invisible anchor markers so they never reach the text layer
+
+    # pass 2..n: render the marker-free body and re-read the real heading pages
+    # (markers take up a sliver of space, so their pagination is not the final one)
     clean = os.path.join(BUILD, "body_clean.pdf")
-    try:
+    for attempt in range(2, 7):
         build_body(pages, clean, strip_anchors=True)
-        if pymupdf.open(clean).page_count == pymupdf.open(b2).page_count:
-            b2 = clean
-        else:
-            print("anchor stripping shifted pagination; keeping marked build")
-    except Exception as exc:  # pragma: no cover - defensive
-        print("anchor stripping failed, keeping marked build:", exc)
+        fixed = probe_pages(clean, pages)
+        if fixed == pages:
+            print(f"pass{attempt}: pagination stable")
+            break
+        moved = {k: (pages[k], fixed[k]) for k in fixed if fixed[k] != pages.get(k)}
+        print(f"pass{attempt}: corrected {len(moved)} anchors", moved if len(moved) < 6 else "")
+        pages = fixed
+    else:
+        raise SystemExit("pagination did not converge")
+
     anchor_page_global.clear()
     anchor_page_global.update(pages)
     cov = os.path.join(BUILD, "cover.pdf")
     build_cover(cov)
     stamped = os.path.join(BUILD, "body_stamped.pdf")
-    stamp(b2, stamped)
+    stamp(clean, stamped, pages)
     final = os.path.join(ROOT, "..", "COA_Unit_3_Complete_Visual_Study_Book.pdf")
     merge(cov, stamped, os.path.abspath(final))
     print("final:", os.path.abspath(final))

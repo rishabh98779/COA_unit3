@@ -7,6 +7,7 @@ TOC = [
     (1, "Table of Contents", "a-contents"),
     (1, "Preface", "a-preface"),
     (1, "How to Use This Book", "a-howto"),
+    (1, "The Shape of Unit 3: A Roadmap", "a-map"),
     (1, "Unit 3 Syllabus Coverage Checklist", "a-syllabus"),
 
     (0, "Part 1 \u00b7 Peripheral Devices, I/O Interfaces and Asynchronous Data Transfer", "a-ch1"),
