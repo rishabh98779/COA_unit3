@@ -1,0 +1,114 @@
+
+  <h2 class="sec"><span class="anchor">##a-7-10##</span><span class="n">7.10</span> Examination Preparation &mdash; Part 7</h2>
+
+  <h3 class="sub">A. Definitions to memorise</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:24%">Term</th><th>Statement</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Pipelining</td><td>Decomposing a sequential process into sub-operations, each executed in a dedicated segment that operates concurrently with all other segments.</td></tr>
+      <tr><td class="k">Pipeline hazard</td><td>A situation that prevents the next instruction from executing in its designated clock cycle.</td></tr>
+      <tr><td class="k">Structural hazard</td><td>A conflict in which two instructions require the same hardware resource in the same cycle.</td></tr>
+      <tr><td class="k">Data hazard</td><td>A dependency in which an instruction needs a value that a preceding instruction has not yet produced (RAW).</td></tr>
+      <tr><td class="k">Control hazard</td><td>A dependency on a branch decision, so the next instruction address is unknown while fetching continues.</td></tr>
+      <tr><td class="k">Forwarding</td><td>Taking a result directly from the output of one stage to the input of another, avoiding the wait for write-back.</td></tr>
+      <tr><td class="k">Stall (bubble)</td><td>An idle cycle inserted into the pipeline because an instruction cannot proceed.</td></tr>
+      <tr><td class="k">Delayed branch</td><td>Defining the instruction following a branch to execute regardless of the branch outcome, filling the delay slot.</td></tr>
+      <tr><td class="k">Throughput</td><td>The number of instructions completed per unit time; for a k-stage pipeline, one per cycle in steady state.</td></tr>
+      <tr><td class="k">Speedup</td><td>The ratio of non-pipelined to pipelined execution time, S = n&#183;k / (k + n &minus; 1).</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">B. Points to remember</h3>
+  <ul class="tight">
+    <li>Pipelining improves <b>throughput</b>, not the latency of one instruction.</li>
+    <li>Four stages: FI, DA, FO, EX with inter-stage buffers.</li>
+    <li>T<sub>k</sub> = k + (n &minus; 1); T<sub>1</sub> = n&#183;k; S = n&#183;k / (k + n &minus; 1) which approaches k.</li>
+    <li>Three hazards: structural, data, control.</li>
+    <li>Forwarding removes most data hazards; load-use still costs one cycle.</li>
+    <li>Branch penalties equal the number of stages between fetch and resolution.</li>
+    <li>Remedies: separate memories, forwarding, stalls, compiler scheduling, branch prediction, delayed branch.</li>
+  </ul>
+
+  <h3 class="sub">C. Short-answer questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q1. Define pipelining.</div>
+  <div class="a">A technique of decomposing a sequential process into sub-operations, with each sub-operation executed in a dedicated segment that operates concurrently with all the others.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q2. Name the four stages of the instruction pipeline used in the lecture.</div>
+  <div class="a">FI (fetch instruction), DA (decode instruction and compute the effective address), FO (fetch operand) and EX (execute).</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q3. What is a pipeline hazard?</div>
+  <div class="a">A situation that prevents the next instruction from executing in its designated clock cycle, forcing a stall or a flush.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q4. State the three types of hazards with one line each.</div>
+  <div class="a">Structural &mdash; two instructions need the same hardware unit in the same cycle. Data &mdash; an instruction needs a value not yet produced by an earlier instruction. Control &mdash; the next instruction address is unknown because a branch is unresolved.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q5. What is forwarding and when does it fail?</div>
+  <div class="a">Forwarding takes a result from the output of one pipeline stage directly to the input of another, avoiding the wait for write-back. It fails for a load followed immediately by a dependent instruction, because the value is not available until after the memory stage.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q6. Compare throughput and speedup.</div>
+  <div class="a">Throughput is the number of instructions completed per unit time, which for a k-stage pipeline reaches one per cycle. Speedup compares total execution times: S = T<sub>1</sub>/T<sub>k</sub> = n&#183;k/(k + n &minus; 1), which approaches k for long programs.</div></div>
+
+  <h3 class="sub">D. Medium-length and numerical questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q7. A 4-stage pipeline executes 100 instructions. Compute T<sub>k</sub>, T<sub>1</sub> and the speedup.</div>
+  <div class="a">T<sub>k</sub> = k + (n &minus; 1) = 4 + 99 = 103 cycles. T<sub>1</sub> = n &#215; k = 100 &#215; 4 = 400 cycles. S = 400/103 = 3.88, against a theoretical maximum of 4. The shortfall is entirely the start-up cost of filling the pipeline.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q8. Explain a data hazard with an example and show how forwarding solves it.</div>
+  <div class="a"><code>ADD R1,R2,R3</code> followed by <code>SUB R4,R1,R5</code>: the SUB needs R1 in its operand-fetch stage while the ADD is still in EX, so without help the pipeline stalls. Forwarding routes the ALU output of the ADD directly into the ALU input of the SUB, so the dependent instruction proceeds without waiting for write-back. Only the load-use pattern still requires a stall cycle. (Draw Figure&nbsp;7.6.)</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q9. Explain control hazards and three ways of reducing their cost.</div>
+  <div class="a">Because the pipeline fetches ahead, a branch resolved late leaves wrong-path instructions in the pipe. Remedies: stall the fetch stage until resolution (simple but costly); delayed branch, where the instruction after the branch executes either way so the slot is useful; and branch prediction with flush and refill when the prediction is wrong.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">6 marks</span>Q10. Compare sequential and pipelined execution in a table.</div>
+  <div class="a">Use the table of Section&nbsp;7.2: overlap, hardware use, latency, throughput, control complexity. Conclude that the gain is in completion rate, not in the time of one instruction.</div></div>
+
+  <h3 class="sub">E. Long-answer questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q11. Explain instruction pipelining with a four-stage diagram, a space&ndash;time diagram, and the throughput and speedup formulas.</div>
+  <div class="a"><b>Plan:</b> definition and the assembly-line analogy [2]; four stages FI, DA, FO, EX with buffers (Figure&nbsp;7.2) [2]; space&ndash;time diagram (Figure&nbsp;7.3) [2]; the formulas T<sub>k</sub>, T<sub>1</sub> and S with the 100-instruction worked example [3]; conclusion that throughput improves while latency does not [1].</div></div>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q12. Explain the three types of pipeline hazards and the techniques used to overcome them.</div>
+  <div class="a"><b>Plan:</b> define hazard [1]; structural hazard with the memory example and remedies (separate caches, duplicated units) [3]; data hazard with the RAW example, forwarding and the load-use stall [3]; control hazard with the branch penalty, delayed branch and prediction [2]; summary table of hazard versus remedy [1].</div></div>
+
+  <h3 class="sub">F. Viva questions</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:46%">Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>Does a pipeline reduce the time of one instruction?</td><td>No &mdash; it may even increase it slightly, because of buffer delays; it reduces the average time per instruction.</td></tr>
+      <tr><td>What is the maximum speedup of a k-stage pipeline?</td><td>k, approached asymptotically as the number of instructions grows.</td></tr>
+      <tr><td>Why are inter-stage buffers needed?</td><td>So that a stage can release its unit as soon as its result is stored, allowing the next instruction to use that unit.</td></tr>
+      <tr><td>Which hazard does a load-use sequence create?</td><td>A data hazard that cannot be fully removed by forwarding; one stall cycle is required.</td></tr>
+      <tr><td>What happens to instructions fetched after a mispredicted branch?</td><td>They are flushed, and the pipeline refills from the correct target.</td></tr>
+      <tr><td>Why not use a very deep pipeline?</td><td>Because hazard penalties, branch cost, clock skew and power per instruction all grow with depth, so the returns diminish.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">G. Conceptual questions</h3>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C1. A pipeline has 5 stages and executes 1 instruction. What is the speedup?</div>
+  <div class="a">S = 1&#215;5/(5 + 1 &minus; 1) = 5/5 = 1. There is no gain at all: the whole pipeline must fill and drain for a single instruction. Speedup requires a long stream.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C2. Why is the steady-state throughput exactly one instruction per cycle and not k per cycle?</div>
+  <div class="a">Because only one instruction can leave the last stage per cycle &mdash; the stages work in parallel on different instructions, but the exit port is single.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C3. Two instructions both need the ALU in cycle 4. Which hazard is it, and what are two fixes?</div>
+  <div class="a">A structural hazard. Fixes: duplicate the ALU (or add a dedicated adder for addresses), or stall one instruction so the uses are separated in time.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C4. Why does a deeper pipeline make control hazards worse?</div>
+  <div class="a">Because more instructions are in flight when the branch resolves, so more of them must be flushed: the penalty grows with the distance between fetch and resolution.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C5. In the table of Section 7.5.2, speedup rises with k. Does that mean adding stages always helps?</div>
+  <div class="a">No. Adding a stage also lengthens the non-pipelined time and adds a hazard site; real gains depend on balancing stage delays and keeping hazards rare. The table compares different machines, not a single machine being deepened.</div></div>
+
+  <div class="box exam">
+    <div class="box-title">Rapid revision &mdash; Part 7 in ten lines</div>
+    <ol class="tight" style="margin-bottom:0">
+      <li>Pipelining overlaps stages; throughput up, latency unchanged.</li>
+      <li>Four stages: FI, DA, FO, EX, separated by buffers.</li>
+      <li>T<sub>k</sub> = k + (n&minus;1), T<sub>1</sub> = n&#183;k.</li>
+      <li>S = n&#183;k/(k+n&minus;1) &#8594; k for large n.</li>
+      <li>Example: k=4, n=100 &#8594; 103 vs 400 cycles &#8594; 3.88.</li>
+      <li>Hazards: structural, data, control.</li>
+      <li>Structural: resource conflict &#8594; duplicate units, separate caches.</li>
+      <li>Data: RAW &#8594; forwarding; load-use still stalls one cycle.</li>
+      <li>Control: branch &#8594; stall, delayed branch, prediction, flush.</li>
+      <li>Pipeline classes: unifunction/multifunction, static/dynamic, arithmetic/instruction, linear/non-linear.</li>
+    </ol>
+  </div>
+</section>

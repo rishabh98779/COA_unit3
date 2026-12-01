@@ -1,0 +1,262 @@
+<section class="chapter">
+  <span class="anchor">##a-ch6##</span>
+  <div class="banner"><span class="bignum">6</span>
+    <div class="kicker">Part 6 &nbsp;&middot;&nbsp; Lecture 3.2.1 &nbsp;&middot;&nbsp; CO5</div>
+    <svg class="icon" width="86" height="46" viewBox="0 0 86 46">
+      <rect x="6" y="8" width="16" height="12" rx="2" fill="none" stroke="#5FB3BC" stroke-width="1.4"/>
+      <rect x="6" y="26" width="16" height="12" rx="2" fill="none" stroke="#5FB3BC" stroke-width="1.4"/>
+      <rect x="26" y="8" width="16" height="12" rx="2" fill="none" stroke="#5FB3BC" stroke-width="1.4"/>
+      <rect x="26" y="26" width="16" height="12" rx="2" fill="none" stroke="#5FB3BC" stroke-width="1.4"/>
+      <path d="M44 23 h14" stroke="#DE7A2E" stroke-width="1.8"/>
+      <rect x="60" y="14" width="20" height="18" rx="2" fill="none" stroke="#DE7A2E" stroke-width="1.8"/>
+    </svg>
+    <h1>Parallel Processing and<br>Flynn&rsquo;s Classification</h1>
+  </div>
+
+  <p class="lead">One processor is limited by the clock rate that silicon and cooling will allow. The other
+  route to speed is to do many things at once. This part defines parallel processing, explains the four forms
+  in which it appears and the three ways shared memory can be organised, and then presents Flynn&rsquo;s classic
+  four-way classification of computer architectures.</p>
+
+  <h2 class="sec"><span class="anchor">##a-6-1##</span><span class="n">6.1</span> What Is Parallel Processing?</h2>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; parallel processing</div>
+    <p style="margin-bottom:0"><b>Parallel processing</b> is the processing of multiple tasks simultaneously on
+    multiple processors. It is a type of processing in which many operations are carried out simultaneously,
+    which improves the computer&rsquo;s speed and efficiency.</p>
+  </div>
+
+  <p>The idea is stated in the lecture as a sequence of three consequences: many operations are carried out
+  simultaneously; this improves the computer&rsquo;s speed; and it improves the computer&rsquo;s efficiency. Each
+  sentence matters in an examination, because it names a different benefit &mdash; time, throughput, and
+  utilisation.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 250" width="100%">
+        <defs>
+          <marker id="f61a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#8FA3B5"/></marker>
+        </defs>
+        <text x="20" y="22" font-size="11.4" font-weight="700" fill="#0E2740">(a) sequential &mdash; one unit, one task at a time</text>
+        <g font-size="10.4" text-anchor="middle">
+          <rect x="20" y="36" width="150" height="26" rx="3" fill="#0E2740"/><text x="95" y="53" fill="#fff">task 1</text>
+          <rect x="20" y="70" width="150" height="26" rx="3" fill="#17395C"/><text x="95" y="87" fill="#fff">task 2</text>
+          <rect x="20" y="104" width="150" height="26" rx="3" fill="#17395C"/><text x="95" y="121" fill="#fff">task 3</text>
+          <rect x="20" y="138" width="150" height="26" rx="3" fill="#17395C"/><text x="95" y="155" fill="#fff">task 4</text>
+        </g>
+        <path d="M20 180 H330" stroke="#C7D3DE" stroke-width="1.4" marker-end="url(#f61a)"/>
+        <text x="175" y="198" text-anchor="middle" font-size="9.6" fill="#5B6876">time</text>
+
+        <text x="390" y="22" font-size="11.4" font-weight="700" fill="#0E2740">(b) parallel &mdash; four units, four tasks at once</text>
+        <g font-size="10.4" text-anchor="middle">
+          <rect x="390" y="36" width="150" height="26" rx="3" fill="#0E2740"/><text x="465" y="53" fill="#fff">task 1</text>
+          <rect x="390" y="70" width="150" height="26" rx="3" fill="#0E7C86"/><text x="465" y="87" fill="#fff">task 2</text>
+          <rect x="390" y="104" width="150" height="26" rx="3" fill="#0E7C86"/><text x="465" y="121" fill="#fff">task 3</text>
+          <rect x="390" y="138" width="150" height="26" rx="3" fill="#0E7C86"/><text x="465" y="155" fill="#fff">task 4</text>
+        </g>
+        <path d="M390 180 H700" stroke="#C7D3DE" stroke-width="1.4" marker-end="url(#f61a)"/>
+        <text x="545" y="198" text-anchor="middle" font-size="9.6" fill="#5B6876">time</text>
+
+        <text x="350" y="228" text-anchor="middle" font-size="10.6" font-style="italic" fill="#5B6876">
+          the same work in a quarter of the time &mdash; provided the tasks are genuinely independent</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 6.1</b> &mdash; The premise of parallel processing. Four independent tasks placed on
+    four processing units finish in the time one task takes; placed on one unit they take four times as
+    long.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-6-2##</span><span class="n">6.2</span> Need for Parallel Processing</h2>
+
+  <p>Parallel processing is needed because a single processor cannot keep up with the demands of modern
+  workloads. The standard arguments, all of which follow from the definition above, are:</p>
+  <ul class="tight">
+    <li><b>Performance limits of a single processor.</b> Clock frequency cannot be raised indefinitely: power
+    dissipation and heat set a practical ceiling, so extra speed must come from doing more work per cycle.</li>
+    <li><b>Throughput.</b> More processors mean more instructions retired per second, which is what a server
+    handling many users actually needs.</li>
+    <li><b>Large problems.</b> Weather models, simulations, graphics and machine learning involve data sets and
+    computations too large for one unit to finish in an acceptable time.</li>
+    <li><b>Cost effectiveness.</b> Several modest processors can be cheaper than one exotic high-frequency
+    processor for the same throughput.</li>
+    <li><b>Reliability.</b> With replication, a failing unit need not stop the system &mdash; a benefit that has
+    nothing to do with speed.</li>
+  </ul>
+
+  <h2 class="sec"><span class="anchor">##a-6-3##</span><span class="n">6.3</span> Forms of Parallel Processing</h2>
+
+  <p>Parallelism can be exploited at four different levels, from the wiring inside the ALU to whole programs
+  running on separate machines.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 320" width="100%">
+        <g font-size="9.6" text-anchor="middle">
+          <rect x="16" y="16" width="326" height="132" rx="6" fill="#fff" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="179" y="38" font-size="11.4" font-weight="700" fill="#0E2740">Bit-level parallelism</text>
+          <rect x="60" y="52" width="240" height="26" rx="2" fill="#E7F3F4" stroke="#0E7C86"/>
+          <text x="180" y="70" fill="#0A5F67">one 32-bit word, 32 bits added at once</text>
+          <rect x="60" y="86" width="240" height="26" rx="2" fill="#E7F3F4" stroke="#0E7C86"/>
+          <text x="180" y="104" fill="#0A5F67">instead of 32 separate 1-bit steps</text>
+          <text x="179" y="132" fill="#5B6876">wider data paths and registers; the ALU works on whole words</text>
+
+          <rect x="358" y="16" width="326" height="132" rx="6" fill="#fff" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="521" y="38" font-size="11.4" font-weight="700" fill="#0E2740">Instruction-level parallelism</text>
+          <g fill="#0E2740">
+            <rect x="382" y="52" width="70" height="22" rx="2"/><text x="417" y="67" fill="#fff">I1</text>
+            <rect x="458" y="52" width="70" height="22" rx="2" fill="#0E7C86"/><text x="493" y="67" fill="#fff">I2</text>
+            <rect x="534" y="52" width="70" height="22" rx="2" fill="#0E2740"/><text x="569" y="67" fill="#fff">I3</text>
+            <rect x="610" y="52" width="60" height="22" rx="2" fill="#0E7C86"/><text x="640" y="67" fill="#fff">I4</text>
+          </g>
+          <text x="521" y="96" fill="#5B6876">several instructions overlap in the pipeline</text>
+          <text x="521" y="132" fill="#5B6876">no change to the program &mdash; the hardware finds the overlap</text>
+
+          <rect x="16" y="164" width="326" height="140" rx="6" fill="#fff" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="179" y="186" font-size="11.4" font-weight="700" fill="#0E2740">Data-level parallelism</text>
+          <g fill="#0E7C86">
+            <rect x="70" y="200" width="60" height="22" rx="2"/><rect x="70" y="228" width="60" height="22" rx="2"/>
+            <rect x="70" y="256" width="60" height="22" rx="2"/><rect x="70" y="284" width="60" height="22" rx="2"/>
+          </g>
+          <g fill="#0E2740">
+            <rect x="230" y="200" width="60" height="22" rx="2"/><rect x="230" y="228" width="60" height="22" rx="2"/>
+            <rect x="230" y="256" width="60" height="22" rx="2"/><rect x="230" y="284" width="60" height="22" rx="2"/>
+          </g>
+          <text x="160" y="214" font-size="8.6" fill="#0A5F67">data</text>
+          <text x="320" y="214" font-size="8.6" fill="#fff">ALU</text>
+          <text x="160" y="270" font-size="8.6" fill="#0A5F67">one instruction over many data elements</text>
+
+          <rect x="358" y="164" width="326" height="140" rx="6" fill="#fff" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="521" y="186" font-size="11.4" font-weight="700" fill="#0E2740">Task-level parallelism</text>
+          <g fill="#0E2740">
+            <rect x="382" y="200" width="80" height="40" rx="3"/><rect x="470" y="200" width="80" height="40" rx="3"/>
+            <rect x="558" y="200" width="80" height="40" rx="3"/><rect x="646" y="200" width="30" height="40" rx="3"/>
+          </g>
+          <text x="422" y="226" fill="#fff" font-size="9.6">program 1</text>
+          <text x="510" y="226" fill="#fff" font-size="9.6">program 2</text>
+          <text x="598" y="226" fill="#fff" font-size="9.6">program 3</text>
+          <text x="521" y="262" fill="#5B6876">separate processors run separate programs</text>
+          <text x="521" y="284" fill="#5B6876">the level Flynn&rsquo;s MIMD category describes</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 6.2</b> &mdash; The four forms of parallelism. The levels are nested: task-level
+    parallelism contains instruction-level parallelism, which contains data-level and bit-level
+    parallelism.</figcaption>
+  </figure>
+
+  <h3 class="sub">6.3.1 Bit-level parallelism</h3>
+  <p>Bit-level parallelism is the form of parallelism in which a large number of bits can be processed at the
+  same time. Increasing the word size reduces the number of instructions the processor must execute to
+  perform an operation on variables whose sizes are greater than the length of the word. As a result, 32-bit
+  processors handle operations on 32-bit words with a single instruction, whereas 8-bit processors need four
+  instructions for the same result.</p>
+
+  <h3 class="sub">6.3.2 Instruction-level parallelism</h3>
+  <p>Instruction-level parallelism is the form of parallelism in which the instructions of a program can be
+  re-ordered or overlapped. It is achieved by activating more than one instruction at the same time; the
+  hardware can execute two or more instructions simultaneously, or a compiler can rearrange instructions to
+  keep the pipeline busy. Part&nbsp;7 of this book studies this form in detail.</p>
+
+  <h3 class="sub">6.3.3 Data-level parallelism</h3>
+  <p>Data-level parallelism is the parallelism across data: many elements of a data set are processed
+  simultaneously, as a single instruction is applied to many data elements. It is the basis of vector
+  processors, of SIMD instruction extensions, and of modern graphics processing units.</p>
+
+  <h3 class="sub">6.3.4 Task-level parallelism</h3>
+  <p>Task-level parallelism is the parallelism by which different tasks or processes are executed in parallel.
+  Several processors, or several cores on one chip, work on different parts of the workload at the same
+  time.</p>
+
+  <table class="tbl">
+    <thead><tr><th style="width:22%">Level</th><th style="width:44%">What is parallel</th><th>Typical mechanism</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Bit-level</td><td>Bits inside one operand</td><td>Wider words: 32-bit or 64-bit datapaths and registers</td></tr>
+      <tr><td class="k">Instruction-level</td><td>Instructions of one program</td><td>Pipelining, superscalar issue, compiler scheduling</td></tr>
+      <tr><td class="k">Data-level</td><td>Elements of one data set</td><td>SIMD units, vector processors, GPUs</td></tr>
+      <tr><td class="k">Task-level</td><td>Whole programs or tasks</td><td>Multicore processors, multiprocessor systems</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="anchor">##a-6-4##</span><span class="n">6.4</span> Shared Memory: UMA, NUMA and COMA</h2>
+
+  <p>When parallel processors share memory, the way the memory is organised determines how long an access
+  takes and how the system scales.</p>
+
+  <div class="box def">
+    <div class="box-title">Uniform Memory Access (UMA)</div>
+    <p style="margin-bottom:0">All the processors <b>share the physical memory</b> and access it uniformly: any
+    processor takes the same time to reach any memory location. Also called shared-memory architecture.</p>
+  </div>
+
+  <div class="box def">
+    <div class="box-title">Non-Uniform Memory Access (NUMA)</div>
+    <p style="margin-bottom:0">Memory access time <b>depends on the location</b> of the memory relative to the
+    processor. This architecture comes in three types: fully connected, where every processor has direct
+    access to every memory; partially connected; and the independent or distributed type, where each
+    processor has its own memory and can access other processors&rsquo; memories through a network.</p>
+  </div>
+
+  <div class="box def">
+    <div class="box-title">Cache-Only Memory Access (COMA)</div>
+    <p style="margin-bottom:0">The distributed main memories are converted into <b>caches</b>, and there is no
+    memory hierarchy in the system. Information is migrated automatically whenever it is accessed.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 265" width="100%">
+        <text x="110" y="18" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0E2740">UMA</text>
+        <text x="350" y="18" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0E2740">NUMA</text>
+        <text x="600" y="18" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0E2740">COMA</text>
+
+        <g font-size="9.2" text-anchor="middle">
+          <rect x="30" y="30" width="46" height="24" rx="3" fill="#0E2740"/><text x="53" y="46" fill="#fff">P1</text>
+          <rect x="88" y="30" width="46" height="24" rx="3" fill="#0E2740"/><text x="111" y="46" fill="#fff">P2</text>
+          <rect x="146" y="30" width="46" height="24" rx="3" fill="#0E2740"/><text x="169" y="46" fill="#fff">P3</text>
+          <line x1="53" y1="54" x2="53" y2="88" stroke="#C7D3DE"/><line x1="111" y1="54" x2="111" y2="88" stroke="#C7D3DE"/>
+          <line x1="169" y1="54" x2="169" y2="88" stroke="#C7D3DE"/>
+          <rect x="30" y="88" width="162" height="26" rx="3" fill="#E7F3F4" stroke="#0E7C86"/>
+          <text x="111" y="105" fill="#0A5F67">shared memory</text>
+          <text x="110" y="134" fill="#5B6876">same access time</text>
+          <text x="110" y="150" fill="#5B6876">for every processor</text>
+
+          <rect x="276" y="30" width="42" height="22" rx="3" fill="#0E2740"/><text x="297" y="45" fill="#fff">P1</text>
+          <rect x="384" y="30" width="42" height="22" rx="3" fill="#0E2740"/><text x="405" y="45" fill="#fff">P2</text>
+          <rect x="276" y="66" width="42" height="22" rx="3" fill="#E7F3F4" stroke="#0E7C86"/><text x="297" y="81" fill="#0A5F67">M1</text>
+          <rect x="384" y="66" width="42" height="22" rx="3" fill="#E7F3F4" stroke="#0E7C86"/><text x="405" y="81" fill="#0A5F67">M2</text>
+          <line x1="297" y1="52" x2="297" y2="64" stroke="#C7D3DE"/><line x1="405" y1="52" x2="405" y2="64" stroke="#C7D3DE"/>
+          <line x1="318" y1="77" x2="384" y2="77" stroke="#DE7A2E" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <text x="351" y="112" fill="#B35F17">local memory is fast,</text>
+          <text x="351" y="128" fill="#B35F17">remote memory is slower</text>
+
+          <rect x="530" y="30" width="42" height="22" rx="3" fill="#0E2740"/><text x="551" y="45" fill="#fff">P1</text>
+          <rect x="630" y="30" width="42" height="22" rx="3" fill="#0E2740"/><text x="651" y="45" fill="#fff">P2</text>
+          <rect x="530" y="66" width="42" height="22" rx="3" fill="#FDF1E6" stroke="#DE7A2E"/><text x="551" y="81" fill="#B35F17">C1</text>
+          <rect x="630" y="66" width="42" height="22" rx="3" fill="#FDF1E6" stroke="#DE7A2E"/><text x="651" y="81" fill="#B35F17">C2</text>
+          <line x1="551" y1="52" x2="551" y2="64" stroke="#C7D3DE"/><line x1="651" y1="52" x2="651" y2="64" stroke="#C7D3DE"/>
+          <line x1="572" y1="77" x2="630" y2="77" stroke="#DE7A2E" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <text x="601" y="112" fill="#5B6876">main memories become</text>
+          <text x="601" y="128" fill="#5B6876">caches; data migrates</text>
+        </g>
+
+        <line x1="20" y1="176" x2="680" y2="176" stroke="#DCE3EA"/>
+        <text x="350" y="200" text-anchor="middle" font-size="10.4" fill="#5B6876">UMA: one shared memory, uniform latency &nbsp;&middot;&nbsp; NUMA: memory attached to processors, latency varies</text>
+        <text x="350" y="222" text-anchor="middle" font-size="10.4" fill="#5B6876">COMA: distributed memories treated as caches, data migrates to where it is used</text>
+        <text x="350" y="246" text-anchor="middle" font-size="10.2" font-style="italic" fill="#8FA3B5">the three names describe how far data has to travel, not how many processors there are</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 6.3</b> &mdash; Shared-memory organisations. UMA hides distance, NUMA exposes it, and COMA
+    tries to remove the hierarchy altogether by making every memory a cache.</figcaption>
+  </figure>
+
+  <table class="tbl">
+    <thead><tr><th style="width:18%">Basis</th><th style="width:27%">UMA</th><th style="width:27%">NUMA</th><th>COMA</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Memory</td><td>One physical memory shared by all processors.</td><td>Memory distributed among processors; each can reach the others.</td><td>Distributed memories used as caches; no memory hierarchy.</td></tr>
+      <tr><td class="k">Access time</td><td>Uniform for every processor.</td><td>Depends on the location of the data.</td><td>Data migrates automatically to the accessing processor.</td></tr>
+      <tr><td class="k">Variants</td><td>Single shared-memory architecture.</td><td>Fully connected, partially connected, independent (distributed).</td><td>Cache-only organisation.</td></tr>
+      <tr><td class="k">Scales well?</td><td>No &mdash; the shared bus becomes the bottleneck.</td><td>Yes, at the cost of non-uniform latency.</td><td>Yes, but with complex data-migration logic.</td></tr>
+    </tbody>
+  </table>

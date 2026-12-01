@@ -1,0 +1,452 @@
+<section class="chapter">
+  <span class="anchor">##a-ch2##</span>
+  <div class="banner"><span class="bignum">2</span>
+    <div class="kicker">Part 2 &nbsp;&middot;&nbsp; Lecture 3.1.2 &nbsp;&middot;&nbsp; CO4</div>
+    <svg class="icon" width="86" height="46" viewBox="0 0 86 46">
+      <rect x="6" y="14" width="26" height="20" rx="3" fill="none" stroke="#5FB3BC" stroke-width="1.6"/>
+      <path d="M40 24 h12 l-4 -7 8 14 -8 -3 z" fill="#DE7A2E"/>
+      <rect x="58" y="8" width="22" height="14" rx="2" fill="none" stroke="#8FD0D6" stroke-width="1.4"/>
+      <rect x="58" y="28" width="22" height="14" rx="2" fill="none" stroke="#8FD0D6" stroke-width="1.4"/>
+    </svg>
+    <h1>Interrupts</h1>
+  </div>
+
+  <p class="lead">A processor that has to ask &ldquo;are you ready yet?&rdquo; ten thousand times a second is a
+  processor doing no useful work. An <b>interrupt</b> reverses the conversation: the device speaks when it
+  has something to say. This part builds the whole interrupt mechanism from that single idea &mdash; types,
+  the handling sequence, priorities, vectors, latency and triggering.</p>
+
+  <h2 class="sec"><span class="anchor">##a-2-1##</span><span class="n">2.1</span> The Problem with Polling</h2>
+
+  <p>Before interrupts, the CPU had to wait for the signal to process by <b>continuously checking</b> for
+  related hardware and software components. That method is called <b>polling</b>. Its costs are stated
+  bluntly in the lecture:</p>
+  <ul class="tight">
+    <li>Polling expends CPU cycles waiting, which reduces our efficiency.</li>
+    <li>The effective usage time of the CPU is reduced.</li>
+    <li>Response time increases, because a request waits for its turn in the polling loop.</li>
+    <li>Power consumption increases, since the processor is busy doing nothing useful.</li>
+  </ul>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 250" width="100%">
+        <defs>
+          <marker id="f21a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+        </defs>
+        <text x="20" y="26" font-size="12.5" font-weight="700" fill="#0E2740">(a) polling &mdash; the CPU wastes cycles asking</text>
+        <g>
+          <rect x="20" y="38" width="62" height="34" rx="4" fill="#0E2740"/><text x="51" y="60" text-anchor="middle" font-size="11" fill="#fff">check</text>
+          <rect x="96" y="38" width="62" height="34" rx="4" fill="#0E2740"/><text x="127" y="60" text-anchor="middle" font-size="11" fill="#fff">check</text>
+          <rect x="172" y="38" width="62" height="34" rx="4" fill="#0E2740"/><text x="203" y="60" text-anchor="middle" font-size="11" fill="#fff">check</text>
+          <rect x="248" y="38" width="62" height="34" rx="4" fill="#0E2740"/><text x="279" y="60" text-anchor="middle" font-size="11" fill="#fff">check</text>
+          <rect x="324" y="38" width="62" height="34" rx="4" fill="#0E2740"/><text x="355" y="60" text-anchor="middle" font-size="11" fill="#fff">check</text>
+          <rect x="400" y="38" width="62" height="34" rx="4" fill="#0E2740"/><text x="431" y="60" text-anchor="middle" font-size="11" fill="#fff">check</text>
+          <rect x="476" y="38" width="96" height="34" rx="4" fill="#DE7A2E"/><text x="524" y="60" text-anchor="middle" font-size="11" fill="#fff">service</text>
+          <rect x="586" y="38" width="62" height="34" rx="4" fill="#0E2740"/><text x="617" y="60" text-anchor="middle" font-size="11" fill="#fff">check</text>
+        </g>
+        <path d="M20 94 h628" stroke="#5B6876" stroke-width="1.2"/>
+        <path d="M648 94 l-9 -4 v8 z" fill="#5B6876"/>
+        <text x="24" y="112" font-size="10.5" fill="#5B6876">device becomes ready somewhere here &#8594; but service waits for the next poll</text>
+
+        <text x="20" y="152" font-size="12.5" font-weight="700" fill="#0E2740">(b) interrupt &mdash; the device speaks, the CPU keeps working</text>
+        <rect x="20" y="164" width="440" height="34" rx="4" fill="#0E2740"/>
+        <text x="34" y="186" font-size="11.2" fill="#fff">CPU keeps executing the current program</text>
+        <rect x="470" y="164" width="96" height="34" rx="4" fill="#DE7A2E"/>
+        <text x="518" y="186" text-anchor="middle" font-size="11" fill="#fff">ISR</text>
+        <path d="M518 210 v-12" stroke="#DE7A2E" stroke-width="2" marker-end="url(#f21a)"/>
+        <text x="518" y="226" text-anchor="middle" font-size="10.5" fill="#B35F17">interrupt request</text>
+        <text x="24" y="246" font-size="10.5" fill="#5B6876">the dark band is useful work; the only idle time is the short ISR itself</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 2.1</b> &mdash; Why interrupts replaced polling. In (a) the processor spends most of its
+    time on &ldquo;check&rdquo; cycles and reacts late. In (b) it does useful work continuously and is diverted only
+    when the device actually needs service.</figcaption>
+  </figure>
+
+  <div class="box analogy">
+    <div class="box-title">Analogy &mdash; the telephone versus the doorbell</div>
+    <p style="margin-bottom:0">Polling is walking to the front door every two minutes to see whether a visitor
+    has arrived. An interrupt is a doorbell: you keep working, and the bell tells you exactly when to stop.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-2-2##</span><span class="n">2.2</span> What Is an Interrupt?</h2>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; interrupt</div>
+    <p style="margin-bottom:0">An <b>interrupt</b> is a signal sent to the processor by a hardware or software
+    component that diverts the CPU&rsquo;s attention to the request of the running process. Once the interrupt
+    signal has been handled, control is transferred back to the previous process to continue from the exact
+    position where it had left off.</p>
+  </div>
+
+  <p>The mechanism therefore needs three things to work: a way for the device to <b>raise</b> a request, a
+  way for the CPU to <b>remember where it was</b>, and a way to <b>return</b> there. Figure&nbsp;2.2 shows all
+  three.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 400" width="100%">
+        <defs>
+          <marker id="f22a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#0E7C86"/></marker>
+          <marker id="f22b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+        </defs>
+        <g font-size="12" text-anchor="middle">
+          <rect x="196" y="14" width="250" height="38" rx="5" fill="#fff" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="321" y="38" fill="#0A5F67">instruction i is executing</text>
+
+          <rect x="196" y="74" width="250" height="46" rx="5" fill="#fff" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="321" y="94" fill="#0A5F67">instruction i+1 completes</text>
+          <text x="321" y="110" font-size="9.8" fill="#5B6876">the request is sampled here</text>
+
+          <rect x="196" y="142" width="250" height="52" rx="5" fill="#FDF1E6" stroke="#DE7A2E" stroke-width="1.6"/>
+          <text x="321" y="163" font-weight="600" fill="#B35F17">interrupt acknowledged</text>
+          <text x="321" y="181" font-size="9.8" fill="#5B6876">PC and registers pushed on the stack</text>
+
+          <rect x="196" y="216" width="250" height="46" rx="5" fill="#0E2740"/>
+          <text x="321" y="236" fill="#fff">control jumps to the ISR</text>
+          <text x="321" y="252" font-size="9.8" fill="#9FD3D9">handler runs in kernel space</text>
+
+          <rect x="196" y="284" width="250" height="46" rx="5" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="321" y="304" fill="#0A5F67">service the device</text>
+          <text x="321" y="320" font-size="9.8" fill="#5B6876">read / write data, clear the request</text>
+
+          <rect x="196" y="352" width="250" height="38" rx="5" fill="#fff" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="321" y="376" fill="#0A5F67">return from interrupt &#8594; i+2 executes</text>
+        </g>
+        <g stroke="#0E7C86" stroke-width="1.6" fill="none" marker-end="url(#f22a)">
+          <path d="M321 52 V72"/><path d="M321 120 V140"/><path d="M321 194 V214"/>
+          <path d="M321 262 V282"/><path d="M321 330 V350"/>
+        </g>
+        <rect x="500" y="142" width="180" height="66" rx="5" fill="#F7F9FB" stroke="#C7D3DE"/>
+        <text x="590" y="164" text-anchor="middle" font-size="10.6" fill="#17395C">saved state on the stack</text>
+        <text x="590" y="182" text-anchor="middle" font-size="9.6" fill="#5B6876">PC, status, registers</text>
+        <text x="590" y="198" text-anchor="middle" font-size="9.6" fill="#5B6876">restored on return</text>
+        <path d="M446 170 H498" stroke="#5B6876" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#f22b)"/>
+        <text x="600" y="344" text-anchor="middle" font-size="10.2" font-style="italic" fill="#5B6876">the only extra work is</text>
+        <text x="600" y="360" text-anchor="middle" font-size="10.2" font-style="italic" fill="#5B6876">save state + run the ISR</text>
+        <text x="600" y="376" text-anchor="middle" font-size="10.2" font-style="italic" fill="#5B6876">+ restore state</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 2.2</b> &mdash; The interrupt mechanism in time. The current instruction is completed,
+    the processor state is saved on the stack, the ISR runs, and the return-from-interrupt instruction restores
+    the state so that the program continues at instruction i+2.</figcaption>
+  </figure>
+
+  <div class="box key">
+    <div class="box-title">Exam point &mdash; the instruction boundary rule</div>
+    <p style="margin-bottom:0">An interrupt is recognised at the <b>end of the current instruction</b>, never in
+    the middle of one. That is why the study of interrupts always begins with &ldquo;complete the current
+    instruction&rdquo; &mdash; if the processor stopped mid-instruction, the saved state would describe an
+    inconsistent machine.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-2-3##</span><span class="n">2.3</span> Types of Interrupts</h2>
+
+  <p>Interrupts are of two types: <b>hardware interrupts</b> and <b>software interrupts</b>.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 258" width="100%">
+        <rect x="256" y="12" width="188" height="38" rx="6" fill="#0E2740"/>
+        <text x="350" y="37" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">INTERRUPTS</text>
+        <path d="M350 50 v16 M170 66 H530 M170 66 v16 M530 66 v16" fill="none" stroke="#0E7C86" stroke-width="1.5"/>
+
+        <rect x="70" y="84" width="200" height="34" rx="5" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+        <text x="170" y="106" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0A5F67">HARDWARE</text>
+        <rect x="430" y="84" width="200" height="34" rx="5" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+        <text x="530" y="106" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0A5F67">SOFTWARE</text>
+
+        <path d="M170 118 v14 M78 132 H262 M78 132 v14 M262 132 v14" fill="none" stroke="#8FA3B5" stroke-width="1.3"/>
+        <path d="M530 118 v14 M468 132 H592 M468 132 v14 M592 132 v14" fill="none" stroke="#8FA3B5" stroke-width="1.3"/>
+
+        <g font-size="11.2" text-anchor="middle">
+          <rect x="24" y="148" width="104" height="40" rx="4" fill="#fff" stroke="#8FA3B5"/>
+          <text x="76" y="165" font-weight="600" fill="#17395C">Internal</text>
+          <text x="76" y="180" font-size="9.8" fill="#5B6876">traps</text>
+          <rect x="212" y="148" width="104" height="40" rx="4" fill="#fff" stroke="#8FA3B5"/>
+          <text x="264" y="165" font-weight="600" fill="#17395C">External</text>
+          <text x="264" y="180" font-size="9.8" fill="#5B6876">I/O, power fail</text>
+          <rect x="414" y="148" width="104" height="40" rx="4" fill="#fff" stroke="#8FA3B5"/>
+          <text x="466" y="165" font-weight="600" fill="#17395C">Normal</text>
+          <text x="466" y="180" font-size="9.8" fill="#5B6876">intentional</text>
+          <rect x="540" y="148" width="104" height="40" rx="4" fill="#fff" stroke="#8FA3B5"/>
+          <text x="592" y="165" font-weight="600" fill="#17395C">Exception</text>
+          <text x="592" y="180" font-size="9.8" fill="#5B6876">unplanned</text>
+        </g>
+        <g font-size="10.5" fill="#5B6876" text-anchor="middle">
+          <rect x="24" y="200" width="292" height="26" rx="12" fill="#FDF1E6" stroke="#E5C9A8"/>
+          <text x="170" y="217" fill="#B35F17">maskable  &#183;  non-maskable</text>
+          <rect x="414" y="200" width="230" height="26" rx="12" fill="#EEF2F6" stroke="#C7D3DE"/>
+          <text x="529" y="217" fill="#3D5A73">higher priority than hardware</text>
+        </g>
+        <text x="350" y="256" text-anchor="middle" font-size="10.8" font-style="italic" fill="#5B6876">
+          internal + external are sub-types of hardware; normal + exception are sub-types of software</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 2.3</b> &mdash; The interrupt family tree. Hardware interrupts come from devices and
+    errors; software interrupts come from instructions. Maskability is an orthogonal property of the
+    hardware class, not a third type.</figcaption>
+  </figure>
+
+  <h3 class="sub">2.3.1 Hardware interrupts</h3>
+  <p>Interrupts generated by the hardware are referred to as <b>hardware interrupts</b>. The failure of hardware
+  components and the completion of I/O can trigger hardware interrupts. Maskable and non-maskable interrupts
+  are a further categorisation of this type. The two structural sub-types are:</p>
+  <ul class="tight">
+    <li><b>Internal interrupts</b> &mdash; these occur when there is an error due to some instruction, for example
+    overflows (register overflow), incorrect instruction code, and so on. These types of interrupts are
+    commonly referred to as <b>traps</b>.</li>
+    <li><b>External interrupts</b> &mdash; these are the ones issued by hardware components, for example when the
+    I/O process has completed a data transfer, an infinite loop in the given code, or a power failure.</li>
+  </ul>
+  <p>And, viewed by whether the processor is allowed to refuse them:</p>
+  <ul class="tight">
+    <li><b>Maskable interrupts</b> &mdash; the CPU can disable or ignore these interrupts temporarily. They are
+    used for less critical tasks, such as I/O device interfaces.</li>
+    <li><b>Non-maskable interrupts</b> &mdash; the CPU cannot ignore these interrupts. They are reserved for
+    critical events such as a power failure or a major hardware error that requires immediate attention to
+    prevent data corruption.</li>
+  </ul>
+
+  <h3 class="sub">2.3.2 Software interrupts</h3>
+  <p>As the name suggests, these interrupts are caused by software, mostly in user mode. When a software
+  interrupt occurs, control is handed over to an <b>interrupt handler</b> (a part of the operating system).
+  Termination of programs or requests for certain services such as output to the screen or the use of the
+  printer can trigger it. These interrupts also have <b>higher priority than hardware interrupts</b>. There are
+  two types:</p>
+  <ul class="tight">
+    <li><b>Normal interrupts</b> &mdash; caused by software instructions and made intentionally, such as a
+    system-call instruction.</li>
+    <li><b>Exception interrupts</b> &mdash; unplanned, occurring during the execution of the program. An example
+    is the divide-by-zero exception.</li>
+  </ul>
+
+  <table class="tbl">
+    <thead><tr><th style="width:20%">Type</th><th style="width:26%">Cause</th><th style="width:30%">Examples from the lecture</th><th>Maskable?</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Internal (trap)</td><td>Error due to an instruction</td><td>Register overflow, incorrect instruction code</td><td>Usually non-maskable</td></tr>
+      <tr><td class="k">External</td><td>Issued by a hardware component</td><td>I/O transfer complete, infinite loop, power failure</td><td>Either; power failure is non-maskable</td></tr>
+      <tr><td class="k">Maskable</td><td>Device interface, lower criticality</td><td>Keyboard, printer ready</td><td>Yes &mdash; CPU can disable</td></tr>
+      <tr><td class="k">Non-maskable</td><td>Critical hardware event</td><td>Power failure, major hardware error</td><td>No &mdash; CPU cannot ignore</td></tr>
+      <tr><td class="k">Software &mdash; normal</td><td>Intentional software instruction</td><td>System call for screen output or printing</td><td>Controlled by the OS, not by the device</td></tr>
+      <tr><td class="k">Software &mdash; exception</td><td>Unplanned runtime fault</td><td>Divide by zero</td><td>No &mdash; must be handled</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box note">
+    <div class="box-title">Clarifying a confusing pair</div>
+    <p style="margin-bottom:0"><b>Internal</b> and <b>external</b> answer the question &ldquo;where did the cause
+    originate?&rdquo; (inside the CPU versus from a device). <b>Maskable</b> and <b>non-maskable</b> answer
+    &ldquo;may the CPU refuse it?&rdquo;. A single interrupt has one value on each axis, so the two pairs must
+    never be presented as alternatives of the same classification.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-2-4##</span><span class="n">2.4</span> The Interrupt Handling Mechanism</h2>
+
+  <p>The lecture gives the handling mechanism as a seven-step flow. It is the diagram you are most likely to
+  be asked to draw, so learn the order of the steps before you learn the wording of any single one of them.</p>
+
+  <p>The seven steps are: the CPU finishes the instruction it is executing; it saves the address of the next
+  instruction on the stack; it jumps to the interrupt service routine through the vector table; the ISR saves
+  the registers it will use; the ISR services the device; it restores the saved registers and executes a return
+  from interrupt; and the CPU resumes the interrupted program at the saved address. The whole sequence is
+  transparent to the interrupted program &mdash; it must not be able to tell that anything happened, other than
+  by the passage of time.</p>
+
+  <div class="box key">
+    <div class="box-title">The point of the flow</div>
+    <p style="margin-bottom:0">Every step exists to protect one thing: the <b>execution context</b>. Saving the
+    return address protects the instruction sequence; saving the registers protects the data; restoring both
+    protects the program. If any of the three is skipped, the interrupted program corrupts itself.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 420" width="100%">
+        <defs>
+          <marker id="f24a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#5B6876"/></marker>
+        </defs>
+        <g font-size="11.4" text-anchor="middle">
+          <rect x="240" y="10" width="220" height="34" rx="17" fill="#0E2740"/>
+          <text x="350" y="32" fill="#fff" font-size="11.8" font-weight="600">interrupt raised</text>
+
+          <rect x="178" y="62" width="344" height="42" rx="5" fill="#FDF1E6" stroke="#DE7A2E" stroke-width="1.4"/>
+          <text x="350" y="79" fill="#B35F17" font-weight="600">I/O interrupt or system interrupt</text>
+          <text x="350" y="95" font-size="9.5" fill="#5B6876">the request may come from a device or from software</text>
+
+          <rect x="178" y="122" width="344" height="46" rx="5" fill="#fff" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="350" y="141" fill="#0A5F67" font-weight="600">save current state</text>
+          <text x="350" y="158" font-size="9.5" fill="#5B6876">registers and program counter are pushed on the stack</text>
+
+          <rect x="178" y="186" width="344" height="46" rx="5" fill="#fff" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="350" y="205" fill="#0A5F67" font-weight="600">identify the interrupt and its handler</text>
+          <text x="350" y="222" font-size="9.5" fill="#5B6876">look up the interrupt vector table</text>
+
+          <rect x="178" y="250" width="344" height="40" rx="5" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="350" y="268" fill="#0A5F67" font-weight="600">transfer control to the handler</text>
+          <text x="350" y="283" font-size="9.5" fill="#5B6876">kernel-space function</text>
+
+          <rect x="178" y="308" width="344" height="40" rx="5" fill="#fff" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="350" y="326" fill="#0A5F67" font-weight="600">ISR performs the required task</text>
+          <text x="350" y="341" font-size="9.5" fill="#5B6876">service the device, clear its request</text>
+
+          <rect x="178" y="366" width="344" height="42" rx="5" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="350" y="384" fill="#0A5F67" font-weight="600">restore state, resume the old process</text>
+          <text x="350" y="399" font-size="9.5" fill="#5B6876">execution continues from where it stopped</text>
+        </g>
+        <g stroke="#5B6876" stroke-width="1.5" marker-end="url(#f24a)">
+          <path d="M350 44 V60"/><path d="M350 104 V120"/><path d="M350 168 V184"/>
+          <path d="M350 232 V248"/><path d="M350 290 V306"/><path d="M350 348 V364"/>
+        </g>
+        <path d="M472 387 H620 V79 H474" stroke="#DE7A2E" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#f24a)"/>
+        <text x="638" y="232" font-size="10.6" fill="#B35F17" transform="rotate(-90 638 232)" text-anchor="middle">next interrupt</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 2.4</b> &mdash; Interrupt handling flowchart. Each box is one step of the lecture
+    sequence; the dashed path shows that the whole mechanism repeats for the next request.</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>Any time that an interrupt is raised, it may either be an <b>I/O interrupt</b> or a <b>system
+    interrupt</b>.</li>
+    <li>The current state, comprising registers and the program counter, is then stored in order to conserve
+    the state of the process.</li>
+    <li>The current interrupt and its handler are identified through the <b>interrupt vector table</b> in the
+    processor.</li>
+    <li>Control now shifts to the interrupt handler, which is a function located in the <b>kernel space</b>.</li>
+    <li>Specific tasks are performed by the <b>Interrupt Service Routine (ISR)</b>, which are essential to
+    manage the interrupt.</li>
+    <li>The status from the previous session is retrieved so as to continue the process from that point.</li>
+    <li>Control is then shifted back to the other process that was pending, and the normal process
+    continues.</li>
+  </ol>
+
+  <h2 class="sec"><span class="anchor">##a-2-5##</span><span class="n">2.5</span> Handling of Interrupts by the CPU</h2>
+
+  <p>A shorter six-step version of the same sequence is given as &ldquo;handling of interrupts by the CPU&rdquo;.
+  It is useful for two-mark questions because it fits in six lines.</p>
+  <ol class="steps">
+    <li>While executing some instructions of a process, an interrupt is issued.</li>
+    <li>Execution of the <b>current instruction is completed</b>, and the system responds to the interrupt.</li>
+    <li>The system sends an <b>acknowledgement</b> for the interrupt, and the interrupt signal from the source
+    stops on receiving the acknowledgement.</li>
+    <li>The state of the current task is stored (register values, the address of the next instruction in the
+    program counter, and so on), that is, moved to the <b>stack</b>.</li>
+    <li>The processor now handles the interrupt and executes the interrupt-generated program.</li>
+    <li>After handling the interrupt, control is sent back to the point in the original process using the
+    state information saved earlier.</li>
+  </ol>
+
+  <div class="box key">
+    <div class="box-title">Notice step 3</div>
+    <p style="margin-bottom:0">The acknowledgement is not politeness &mdash; it is what allows the device to
+    <b>withdraw its request</b>. In a level-triggered system (Section&nbsp;2.12) the request line stays high
+    until the device sees this acknowledgement, so without it the processor would re-enter the same ISR
+    forever.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-2-6##</span><span class="n">2.6</span> The CPU&rsquo;s Response: Six Phases</h2>
+
+  <p>The same event can be described from the processor&rsquo;s point of view as six phases. This is the version
+  to use when the question asks &ldquo;explain interrupt processing&rdquo; rather than &ldquo;draw the
+  flowchart&rdquo;.</p>
+
+  <table class="tbl teal">
+    <thead><tr><th style="width:22%">Phase</th><th>What the processor does</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1. Interrupt detection</td><td>The CPU continuously examines the interrupt lines or alerts from diverse resources, consisting of hardware gadgets or software program commands, to detect interrupt requests.</td></tr>
+      <tr><td class="k">2. Acknowledgment</td><td>Upon detecting a request, the CPU acknowledges the interrupt by sending an acknowledgment signal to the interrupting device or software.</td></tr>
+      <tr><td class="k">3. Identification</td><td>The CPU identifies the form of interrupt based on its source &mdash; a hardware interrupt from a device or a software interrupt from an instruction. It then looks up the address of the corresponding interrupt handler routine in the interrupt vector table.</td></tr>
+      <tr><td class="k">4. Context saving</td><td>Before moving control to the handler, the CPU saves the current execution context &mdash; the program counter, processor state and relevant register contents &mdash; onto the stack or in dedicated storage.</td></tr>
+      <tr><td class="k">5. Transfer of control</td><td>The CPU transfers control to the handler routine by placing in the program counter the address of the handler retrieved from the interrupt vector table.</td></tr>
+      <tr><td class="k">6. Interrupt servicing</td><td>The handler routine executes to service the interrupt. It performs tasks such as reading data from a device, processing input/output operations, or handling a software request.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box note">
+    <div class="box-title">Source wording</div>
+    <p style="margin-bottom:0">The lecture&rsquo;s phrasing of phase&nbsp;1 (&ldquo;the CPU continuously video displays
+    unit interrupt lines&hellip;&rdquo;) is a transcription error for &ldquo;the CPU continuously examines its
+    interrupt lines&rdquo;. The meaning used above is unambiguous from the rest of the sentence.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-2-7##</span><span class="n">2.7</span> Managing Multiple Devices</h2>
+
+  <p>When more than one device raises an interrupt request signal, additional information is needed to decide
+  which device should be considered first. The lecture names three methods: <b>polling</b>,
+  <b>vectored interrupts</b> and <b>interrupt nesting</b>.</p>
+
+  <div class="kv">
+    <div class="card"><div class="t">Polling</div>
+      <p style="margin:0;font-size:9.2pt">The first device encountered with the IRQ bit set is the device to be
+      serviced first, and the appropriate ISR is called. Easy to implement, but a lot of time is wasted
+      interrogating the IRQ bit of every device.</p></div>
+    <div class="card o"><div class="t">Vectored interrupts</div>
+      <p style="margin:0;font-size:9.2pt">The requesting device identifies itself directly by sending a special
+      code to the processor over the bus. That code may be the starting address of the ISR &mdash; the
+      <b>interrupt vector</b> &mdash; so the processor knows immediately whom to serve.</p></div>
+  </div>
+  <div class="kv">
+    <div class="card n"><div class="t">Interrupt nesting</div>
+      <p style="margin:0;font-size:9.2pt">I/O devices are organised in a priority structure. A request from a
+      higher-priority device is recognised whereas a request from a lower-priority device is not: the processor
+      accepts interrupts only from devices/processes having sufficient priority.</p></div>
+    <div class="card" style="border-top-color:#8FA3B5"><div class="t">Where the priority lives</div>
+      <p style="margin:0;font-size:9.2pt">The processor&rsquo;s priority is encoded in a few bits of the
+      <b>PS</b> (process status) register. It can be changed by program instructions written into the PS. The
+      processor is in supervised mode only while executing OS routines, and switches to user mode before
+      executing application programs.</p></div>
+  </div>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 300" width="100%">
+        <defs>
+          <marker id="f27a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+        </defs>
+        <rect x="24" y="110" width="130" height="80" rx="6" fill="#0E2740"/>
+        <text x="89" y="145" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">CPU</text>
+        <text x="89" y="165" text-anchor="middle" font-size="10.5" fill="#9FD3D9">priority in PS register</text>
+
+        <g font-size="11.5" text-anchor="middle">
+          <rect x="250" y="24" width="150" height="44" rx="5" fill="#fff" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="325" y="43" font-weight="600" fill="#0A5F67">device 1 &#183; priority 1</text>
+          <text x="325" y="59" font-size="10" fill="#5B6876">highest</text>
+          <rect x="250" y="96" width="150" height="44" rx="5" fill="#fff" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="325" y="115" font-weight="600" fill="#0A5F67">device 2 &#183; priority 2</text>
+          <text x="325" y="131" font-size="10" fill="#5B6876">middle</text>
+          <rect x="250" y="168" width="150" height="44" rx="5" fill="#fff" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="325" y="187" font-weight="600" fill="#0A5F67">device 3 &#183; priority 3</text>
+          <text x="325" y="203" font-size="10" fill="#5B6876">lowest</text>
+        </g>
+        <g stroke="#5B6876" stroke-width="1.5" marker-end="url(#f27a)">
+          <path d="M250 46 H156" /><path d="M250 118 H156"/><path d="M250 190 H156"/>
+        </g>
+        <text x="203" y="38" text-anchor="middle" font-size="9.6" fill="#5B6876">IRQ 1</text>
+        <text x="203" y="110" text-anchor="middle" font-size="9.6" fill="#5B6876">IRQ 2</text>
+        <text x="203" y="182" text-anchor="middle" font-size="9.6" fill="#5B6876">IRQ 3</text>
+
+        <rect x="470" y="60" width="206" height="120" rx="6" fill="#FDF1E6" stroke="#DE7A2E" stroke-width="1.4"/>
+        <text x="573" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B35F17">priority encoder</text>
+        <text x="573" y="104" text-anchor="middle" font-size="10.4" fill="#5B6876">asserts only the highest</text>
+        <text x="573" y="120" text-anchor="middle" font-size="10.4" fill="#5B6876">pending request</text>
+        <text x="573" y="146" text-anchor="middle" font-size="10.4" fill="#5B6876">if device 1 and 3 ask</text>
+        <text x="573" y="162" text-anchor="middle" font-size="10.4" fill="#5B6876">together &#8594; serve device 1</text>
+        <path d="M400 118 H468" stroke="#DE7A2E" stroke-width="1.8" marker-end="url(#f27a)"/>
+
+        <text x="350" y="250" text-anchor="middle" font-size="10.8" font-style="italic" fill="#5B6876">
+          priority decides who is served first when several requests are pending at the same time</text>
+        <text x="350" y="272" text-anchor="middle" font-size="10.8" font-style="italic" fill="#5B6876">
+          nesting decides whether a higher-priority request may interrupt a running ISR</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 2.5</b> &mdash; Managing several devices. Requests arrive on separate IRQ lines, a
+    priority mechanism selects the most urgent pending request, and the processor&rsquo;s own priority level,
+    held in the PS register, controls whether the running handler can itself be interrupted.</figcaption>
+  </figure>

@@ -1,0 +1,401 @@
+
+  <h2 class="sec"><span class="anchor">##a-2-8##</span><span class="n">2.8</span> Interrupt Priority Schemes</h2>
+
+  <p>Interrupt priority schemes are used in microprocessors and microcontrollers to manage multiple interrupt
+  requests (IRQs). These schemes ensure that more urgent tasks are processed before less important ones,
+  making them essential for real-time systems and efficient interrupt handling. There are five types.</p>
+
+  <table class="tbl">
+    <thead><tr><th style="width:22%">Scheme</th><th style="width:46%">Rule</th><th>Example from the lecture</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Fixed priority</td><td>Each interrupt has a predetermined priority level; the highest priority is handled first, and if two occur simultaneously the higher-priority one is serviced.</td><td>Interrupt A (priority 1) is serviced before Interrupt B (priority 2).</td></tr>
+      <tr><td class="k">Dynamic priority</td><td>The priority of an interrupt can change with system conditions, which helps prioritise real-time or critical tasks over others.</td><td>A system may increase the priority of a sensor interrupt based on its importance at a particular moment.</td></tr>
+      <tr><td class="k">Vectored interrupt</td><td>Each interrupt has a specific memory address (vector); the processor jumps to this address, and the interrupt with the highest priority is processed first.</td><td>The system uses memory addresses to handle the most urgent interrupts quickly.</td></tr>
+      <tr><td class="k">Priority masking</td><td>Lower-priority interrupts are temporarily disabled so that high-priority interrupts are handled immediately without delay.</td><td>If A is more critical than B, B may be masked until A is processed.</td></tr>
+      <tr><td class="k">Round-robin</td><td>Interrupts are processed in a cyclic order, giving each a fair turn, especially when all have the same priority.</td><td>Interrupts A, B and C are handled in a round-robin manner.</td></tr>
+    </tbody>
+  </table>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 305" width="100%">
+        <text x="20" y="20" font-size="12" font-weight="700" fill="#0E2740">Priority masking &mdash; B is held back while A is being served</text>
+        <g font-size="10.5">
+          <text x="20" y="52" fill="#17395C" font-weight="600">IRQ A</text>
+          <text x="20" y="86" fill="#17395C" font-weight="600">IRQ B</text>
+          <text x="20" y="120" fill="#17395C" font-weight="600">mask bit</text>
+          <text x="20" y="154" fill="#17395C" font-weight="600">CPU service</text>
+        </g>
+        <line x1="110" y1="40" x2="670" y2="40" stroke="#DCE3EA"/>
+        <polyline points="110,58 200,58 200,40 330,40 330,58 670,58" fill="none" stroke="#DE7A2E" stroke-width="2.4"/>
+        <polyline points="110,92 240,92 240,74 470,74 470,92 670,92" fill="none" stroke="#8FA3B5" stroke-width="2.4" stroke-dasharray="5 4"/>
+        <polyline points="110,126 200,126 200,108 330,108 330,126 670,126" fill="none" stroke="#0E7C86" stroke-width="2.4"/>
+        <rect x="200" y="140" width="130" height="26" rx="3" fill="#0E2740"/>
+        <text x="265" y="157" text-anchor="middle" font-size="10.5" fill="#fff">ISR A</text>
+        <rect x="330" y="140" width="140" height="26" rx="3" fill="#8FA3B5"/>
+        <text x="400" y="157" text-anchor="middle" font-size="10.5" fill="#fff">ISR B (deferred)</text>
+        <text x="240" y="196" font-size="10" fill="#5B6876">B requests here, but is masked</text>
+        <line x1="240" y1="176" x2="240" y2="188" stroke="#8FA3B5" stroke-width="1"/>
+        <line x1="200" y1="176" x2="200" y2="188" stroke="#0E7C86" stroke-width="1"/>
+        <text x="196" y="200" font-size="10" fill="#5B6876" text-anchor="end">A starts</text>
+
+        <g font-size="11" text-anchor="middle">
+          <rect x="20" y="222" width="200" height="30" rx="4" fill="#F7F9FB" stroke="#C7D3DE"/>
+          <text x="120" y="242" fill="#17395C">fixed: A always first</text>
+          <rect x="236" y="222" width="200" height="30" rx="4" fill="#F7F9FB" stroke="#C7D3DE"/>
+          <text x="336" y="242" fill="#17395C">dynamic: priority may change</text>
+          <rect x="452" y="222" width="218" height="30" rx="4" fill="#F7F9FB" stroke="#C7D3DE"/>
+          <text x="561" y="242" fill="#17395C">round-robin: A, B, C, A, B, C&hellip;</text>
+          <text x="350" y="278" font-size="10.5" font-style="italic" fill="#5B6876">all five schemes answer the same question &mdash; who goes first when several requests are pending?</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 2.6</b> &mdash; Priority masking in action. While ISR&nbsp;A runs, the mask bit disables
+    the lower-priority request from B, so B waits and is served afterwards instead of interrupting A.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-2-9##</span><span class="n">2.9</span> Interrupt Latency</h2>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; interrupt latency</div>
+    <p style="margin-bottom:0">The amount of time between the <b>generation of an interrupt</b> and its
+    <b>handling</b> is known as <b>interrupt latency</b>.</p>
+  </div>
+
+  <p>The lecture lists the factors that affect it: the number of created interrupts, the number of enabled
+  interruptions, the number of interrupts that may be handled, and the time required to handle each
+  interrupt. When the device generating the interrupt needs a specific length of time to generate the
+  interrupt, interrupt latency is required.</p>
+
+  <p>The example given is a printer: if a printer is printing paper, the computer needs to stop the printing
+  program and wait for the document to finish printing. The interrupt latency is the amount of time the
+  computer has to stop the program from operating.</p>
+
+  <div class="box key">
+    <div class="box-title">Latency is a design cost, not a bug</div>
+    <p style="margin-bottom:0">Every interrupt costs: finishing the current instruction, saving context,
+    entering the ISR and restoring context. Long ISRs and deep nesting increase latency, which is why real
+    systems keep ISRs short and defer heavy work. Latency is also the metric that makes an interrupt-driven
+    system &ldquo;real-time&rdquo; or not.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-2-10##</span><span class="n">2.10</span> The Interrupt Vector Table (IVT)</h2>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; interrupt vector table</div>
+    <p style="margin-bottom:0">As its name suggests, it is a table that contains vectors. In embedded
+    programming, a <b>vector</b> means a memory address. Hence a <b>vector table</b> is a table that contains
+    memory addresses. The <b>interrupt vector table (IVT)</b> is a table of memory addresses of
+    interrupt/exception handler routines; in other words, it defines where the code of a particular
+    interrupt/exception routine is located in microcontroller memory.</p>
+  </div>
+
+  <p><b>Where does the IVT live?</b> There are types of memory in microcontrollers such as code memory and
+  data memory. The interrupt vector table is stored in <b>flash/code memory</b> of ARM Cortex-M4
+  microcontrollers.</p>
+
+  <p>The <b>TM4C123GH6PM</b> microcontroller has <b>154 total exceptions</b> (including system and simple
+  exceptions). Therefore the vector table contains 154 entries. The first two entries of the vector table are
+  the <b>initial value of the stack pointer</b> and the <b>address of the reset handler function</b>, because
+  whenever a microcontroller resets it performs hardware initialisation steps.</p>
+
+  <p>Each memory address contains the address of an exception handler. For example, the address
+  <code>0x0000_003C</code> contains the address of the SysTick timer interrupt handler. One more point to note
+  is the <b>exception number</b>: it is used by the ARM Cortex-M CPU to index into the location of the
+  interrupt vector table.</p>
+
+  <p>The vector table and the ISRs/exception handlers are defined inside the <b>startup file</b> of a
+  microcontroller. The startup file and a <b>linker script</b> file define the way to store the interrupt vector
+  table at the starting 256 locations of the microcontroller&rsquo;s code memory, because the TM4C123G MCU
+  supports 154 exceptions and interrupts. Hence the IVT is stored at the first 154 words of ROM or code
+  memory, and one extra location is used to store the starting address of the main stack pointer.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 330" width="100%">
+        <defs>
+          <marker id="f210a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+        </defs>
+        <text x="96" y="16" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0E2740">exception no.</text>
+        <text x="252" y="16" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0E2740">vector table (code memory)</text>
+        <text x="470" y="16" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0E2740">content = handler address</text>
+        <text x="632" y="16" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0E2740">handler</text>
+
+        <rect x="190" y="24" width="150" height="284" rx="4" fill="#F7F9FB" stroke="#C7D3DE"/>
+        <g font-size="10.4" fill="#3D5A73">
+          <rect x="192" y="26" width="146" height="24" fill="#E7F3F4"/>
+          <text x="265" y="42" text-anchor="middle">0x0000_0000</text>
+          <rect x="192" y="50" width="146" height="24" fill="#fff"/>
+          <text x="265" y="66" text-anchor="middle">0x0000_0004</text>
+          <rect x="192" y="74" width="146" height="24" fill="#E7F3F4"/>
+          <text x="265" y="90" text-anchor="middle">0x0000_0008</text>
+          <rect x="192" y="98" width="146" height="24" fill="#fff"/>
+          <text x="265" y="114" text-anchor="middle">0x0000_000C</text>
+          <rect x="192" y="122" width="146" height="24" fill="#E7F3F4"/>
+          <text x="265" y="138" text-anchor="middle">0x0000_0010</text>
+          <text x="265" y="166" text-anchor="middle" fill="#8FA3B5">&vellip;</text>
+          <rect x="192" y="176" width="146" height="24" fill="#FDF1E6" stroke="#DE7A2E"/>
+          <text x="265" y="192" text-anchor="middle" fill="#B35F17">0x0000_003C</text>
+          <rect x="192" y="200" width="146" height="24" fill="#fff"/>
+          <text x="265" y="216" text-anchor="middle">0x0000_0040</text>
+          <text x="265" y="244" text-anchor="middle" fill="#8FA3B5">&vellip;</text>
+          <rect x="192" y="254" width="146" height="24" fill="#E7F3F4"/>
+          <text x="265" y="270" text-anchor="middle">0x0000_0264</text>
+          <text x="265" y="298" text-anchor="middle" font-size="9.6" fill="#5B6876">154 entries + stack pointer</text>
+        </g>
+        <g font-size="10.4" fill="#17395C" text-anchor="middle">
+          <text x="96" y="42">0</text><text x="96" y="66">1</text><text x="96" y="90">2</text>
+          <text x="96" y="114">3</text><text x="96" y="138">4</text><text x="96" y="192">15</text><text x="96" y="216">16</text>
+          <text x="96" y="270">153</text>
+        </g>
+        <g font-size="9.8" fill="#5B6876" text-anchor="start">
+          <text x="348" y="42">initial main stack pointer</text>
+          <text x="348" y="66">reset handler address</text>
+          <text x="348" y="90">NMI handler</text>
+          <text x="348" y="114">hard fault handler</text>
+          <text x="348" y="138">memory manage fault</text>
+          <text x="348" y="192">SysTick timer handler (given in the lecture)</text>
+          <text x="348" y="216">IRQ 0 handler</text>
+          <text x="348" y="270">IRQ 137 handler</text>
+        </g>
+        <g stroke="#DE7A2E" stroke-width="1.3" fill="none" marker-end="url(#f210a)">
+          <path d="M342 192 H470"/>
+        </g>
+        <rect x="474" y="176" width="120" height="30" rx="4" fill="#FDF1E6" stroke="#DE7A2E"/>
+        <text x="534" y="196" text-anchor="middle" font-size="10.2" fill="#B35F17">0x0800_01A4</text>
+        <path d="M594 191 H618" stroke="#DE7A2E" stroke-width="1.3" marker-end="url(#f210a)"/>
+        <rect x="620" y="176" width="70" height="30" rx="4" fill="#0E2740"/>
+        <text x="655" y="196" text-anchor="middle" font-size="9.4" fill="#fff">ISR code</text>
+        <text x="350" y="322" text-anchor="middle" font-size="10.4" font-style="italic" fill="#5B6876">
+          address of entry = 4 &#215; exception number; the CPU reads the handler address and loads it into the PC</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 2.7</b> &mdash; The interrupt vector table in code memory. Each entry holds the address
+    of a handler, not the handler itself; exception number 15 lands at 0x0000_003C, which the lecture uses as
+    the SysTick example.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-2-11##</span><span class="n">2.11</span> Mapping an ISR through the IVT</h2>
+
+  <p>ISRs are mapped through an interrupt vector table by using a system where each interrupt has a unique
+  number that corresponds to a specific memory address within the IVT. When an interrupt occurs, the
+  processor looks up the vector number in the IVT to find the memory address of the associated ISR, then
+  transfers control to that address to execute the routine. The IVT is often located at the beginning of
+  memory and contains pointers to the ISRs, which are the actual functions that handle the interrupt.</p>
+
+  <ul class="tight">
+    <li><b>Interrupt Vector Table (IVT)</b> &mdash; a table in memory, often located at the beginning of the
+    address space, that holds the addresses of the ISRs.</li>
+    <li><b>Interrupt numbers (vectors)</b> &mdash; each interrupt is assigned a unique number, which serves as an
+    index into the IVT.</li>
+    <li><b>ISR addresses</b> &mdash; the IVT entry for a specific interrupt number contains the memory address
+    where the corresponding ISR is located. This address is also called an <b>interrupt vector</b>.</li>
+  </ul>
+
+  <p>The process of handling an interrupt through the IVT is:</p>
+  <ol class="steps">
+    <li>A hardware device triggers an interrupt.</li>
+    <li>The processor finishes the current instruction it is executing.</li>
+    <li>The processor uses the interrupt number to find the correct entry in the IVT.</li>
+    <li>The processor jumps to the address stored in that IVT entry, which is the starting point of the ISR.</li>
+    <li>The ISR runs to service the interrupt.</li>
+    <li>When the ISR is finished, it returns control to the original program where it was interrupted.</li>
+  </ol>
+
+  <h3 class="sub">2.11.1 The role of the IVT in interrupt processing (ARM Cortex-M)</h3>
+  <p>The ARM Cortex-M CPU has two modes of operation: <b>thread mode</b> and <b>exception mode</b>. In normal
+  execution the CPU runs in thread mode. When an interrupt occurs, the CPU transfers from thread mode to
+  exception mode. In exception mode, the <b>Nested Vectored Interrupt Controller (NVIC)</b> manages all
+  interrupt and exception requests.</p>
+
+  <p>When an interrupt <i>x</i> occurs, the interrupt request is sent to the NVIC. If the NVIC accepts the
+  exception/interrupt request <i>x</i>, its next step is to find the starting address of the ISR or exception
+  handler. That starting address is stored inside the interrupt vector table. The NVIC then uses exception
+  number <i>x</i> to calculate the address of the exception by looking up the interrupt vector table, and uses
+  the content of that memory address (the address of the respective exception handler) to execute the
+  handler. The program counter is loaded with the address of the exception handler and the CPU starts
+  executing the exception routine.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 240" width="100%">
+        <defs>
+          <marker id="f211a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+        </defs>
+        <g font-size="10.8" text-anchor="middle">
+          <rect x="16" y="86" width="108" height="56" rx="6" fill="#F7F9FB" stroke="#C7D3DE"/>
+          <text x="70" y="110" font-size="10.6" fill="#17395C">device raises</text>
+          <text x="70" y="126" font-size="10.6" fill="#17395C">interrupt x</text>
+
+          <rect x="148" y="76" width="126" height="76" rx="6" fill="#0E2740"/>
+          <text x="211" y="102" font-size="11.4" font-weight="700" fill="#fff">NVIC</text>
+          <text x="211" y="120" font-size="9.8" fill="#9FD3D9">accepts and prioritises</text>
+          <text x="211" y="136" font-size="9.8" fill="#9FD3D9">the request</text>
+
+          <rect x="298" y="76" width="140" height="76" rx="6" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="368" y="102" font-size="11" font-weight="600" fill="#0A5F67">vector table lookup</text>
+          <text x="368" y="120" font-size="9.8" fill="#17395C">entry = 4 &#215; x</text>
+          <text x="368" y="136" font-size="9.8" fill="#17395C">read handler address</text>
+
+          <rect x="462" y="76" width="104" height="76" rx="6" fill="#FDF1E6" stroke="#DE7A2E" stroke-width="1.5"/>
+          <text x="514" y="102" font-size="10.6" fill="#B35F17">load PC with</text>
+          <text x="514" y="118" font-size="10.6" fill="#B35F17">handler address</text>
+          <text x="514" y="136" font-size="9.6" fill="#5B6876">mode: exception</text>
+
+          <rect x="590" y="86" width="94" height="56" rx="6" fill="#0E2740"/>
+          <text x="637" y="110" font-size="10.6" fill="#fff">ISR executes</text>
+          <text x="637" y="126" font-size="9.6" fill="#9FD3D9">then returns</text>
+        </g>
+        <g stroke="#DE7A2E" stroke-width="1.6" marker-end="url(#f211a)">
+          <path d="M124 114 H144"/><path d="M274 114 H294"/><path d="M438 114 H458"/><path d="M566 114 H586"/>
+        </g>
+        <text x="350" y="196" text-anchor="middle" font-size="10.6" font-style="italic" fill="#5B6876">
+          the vector table converts a small exception number into the full address of the handler</text>
+        <text x="350" y="216" text-anchor="middle" font-size="10.6" font-style="italic" fill="#5B6876">
+          nested control means a higher-priority request can pre-empt the running handler</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 2.8</b> &mdash; From interrupt request to ISR in a Cortex-M processor. The NVIC accepts
+    the request, indexes the IVT with the exception number, and loads the program counter with the handler
+    address.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-2-12##</span><span class="n">2.12</span> Interrupt Triggering Methods</h2>
+
+  <p>Each interrupt signal input is designed to be triggered by either a <b>logic signal level</b> or a
+  particular <b>signal edge</b> (level transition). Level-sensitive inputs continuously request processor
+  service so long as a particular (high or low) logic level is applied to the input. Edge-sensitive inputs
+  react to signal edges: a particular (rising or falling) edge will cause a service request to be latched,
+  and the processor resets the latch when the interrupt handler executes.</p>
+
+  <h3 class="sub">2.12.1 Level-triggered interrupts</h3>
+  <p>A level-triggered interrupt is requested by holding the interrupt signal at its particular (high or low)
+  active logic level. A device invokes a level-triggered interrupt by driving the signal to and holding it at
+  the active level. It negates the signal when the processor commands it, typically after the device has been
+  serviced. The processor samples the interrupt input signal during each instruction cycle and recognises the
+  request if the signal is asserted when sampling occurs.</p>
+  <p>Level-triggered inputs allow <b>multiple devices to share a common interrupt signal via wired-OR
+  connections</b>. The processor polls to determine which devices are requesting service. After servicing a
+  device, the processor may again poll and, if necessary, service other devices before exiting the ISR.</p>
+
+  <h3 class="sub">2.12.2 Edge-triggered interrupts</h3>
+  <p>An edge-triggered interrupt is an interrupt signalled by a level transition on the interrupt line,
+  either a falling edge (high to low) or a rising edge (low to high). A device wishing to signal an interrupt
+  drives a pulse onto the line and releases it to its inactive state. If the pulse is too short to be detected
+  by polled I/O, then special hardware may be required to detect it.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 275" width="100%">
+        <g font-size="11">
+          <text x="20" y="20" font-size="12" font-weight="700" fill="#0E2740">(a) level-triggered &mdash; request is the level itself</text>
+          <text x="96" y="52" text-anchor="end" font-weight="600" fill="#17395C">IRQ line</text>
+          <polyline points="110,52 200,52 200,28 420,28 420,52 660,52" fill="none" stroke="#DE7A2E" stroke-width="2.4"/>
+          <text x="96" y="94" text-anchor="end" font-weight="600" fill="#17395C">CPU sample</text>
+          <g stroke="#0E7C86" stroke-width="2">
+            <line x1="130" y1="88" x2="130" y2="100"/><line x1="170" y1="88" x2="170" y2="100"/>
+            <line x1="210" y1="88" x2="210" y2="100"/><line x1="250" y1="88" x2="250" y2="100"/>
+            <line x1="290" y1="88" x2="290" y2="100"/><line x1="330" y1="88" x2="330" y2="100"/>
+            <line x1="370" y1="88" x2="370" y2="100"/><line x1="410" y1="88" x2="410" y2="100"/>
+            <line x1="450" y1="88" x2="450" y2="100"/><line x1="490" y1="88" x2="490" y2="100"/>
+          </g>
+          <text x="240" y="118" font-size="10" fill="#B35F17">recognised at every sample while the line stays high</text>
+
+          <text x="20" y="166" font-size="12" font-weight="700" fill="#0E2740">(b) edge-triggered &mdash; request is the transition</text>
+          <text x="96" y="198" text-anchor="end" font-weight="600" fill="#17395C">IRQ line</text>
+          <polyline points="110,198 200,198 200,174 232,174 232,198 660,198" fill="none" stroke="#DE7A2E" stroke-width="2.4"/>
+          <line x1="200" y1="160" x2="200" y2="222" stroke="#0E7C86" stroke-width="1" stroke-dasharray="3 3"/>
+          <text x="206" y="158" font-size="10" fill="#0A5F67">rising edge latches the request</text>
+          <rect x="200" y="232" width="32" height="14" rx="2" fill="#0E2740"/>
+          <text x="216" y="262" text-anchor="middle" font-size="9.6" fill="#17395C">latch</text>
+          <text x="300" y="242" font-size="10" fill="#5B6876">a very short pulse is captured by the latch, not lost</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 2.9</b> &mdash; Level versus edge triggering. A level-triggered request exists for as long
+    as the line is asserted; an edge-triggered request exists as a single event, which must be latched so that
+    a narrow pulse is not missed between samples.</figcaption>
+  </figure>
+
+  <table class="tbl teal">
+    <thead><tr><th style="width:24%">Basis</th><th style="width:38%">Level-triggered</th><th>Edge-triggered</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Request</td><td>Held at the active logic level for as long as service is needed.</td><td>Signalled by a transition (rising or falling edge).</td></tr>
+      <tr><td class="k">Detection</td><td>Sampled every instruction cycle; recognised while asserted.</td><td>Edge is latched; the latch is cleared when the handler executes.</td></tr>
+      <tr><td class="k">Shared lines</td><td>Can be shared by many devices through wired-OR, then polled.</td><td>Normally one source per line; a pulse may need special detection hardware.</td></tr>
+      <tr><td class="k">Device action</td><td>Drives the line and negates it only when the processor commands it.</td><td>Drives a pulse, then releases the line to its inactive state.</td></tr>
+      <tr><td class="k">Risk</td><td>If the device fails to release the line, the ISR repeats forever.</td><td>A pulse shorter than the sampling interval can be missed without a latch.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="anchor">##a-2-13##</span><span class="n">2.13</span> Polling vs Interrupts</h2>
+
+  <p>This is the comparison table given in the lecture. It is reproduced here in full because it is a standard
+  examination question in its own right.</p>
+
+  <table class="tbl">
+    <thead><tr><th style="width:19%">Feature</th><th style="width:40%">Polling</th><th>Interrupts</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Definition</td><td>CPU repeatedly checks the status of an I/O device at regular intervals to see if it needs attention.</td><td>The I/O device notifies the CPU by sending an interrupt signal when it requires service.</td></tr>
+      <tr><td class="k">Initiation</td><td>Controlled by the CPU &mdash; it continuously queries devices.</td><td>Initiated by the device when it needs CPU attention.</td></tr>
+      <tr><td class="k">CPU involvement</td><td>CPU remains busy checking device status, even if no device needs service.</td><td>CPU performs other tasks and only responds when interrupted.</td></tr>
+      <tr><td class="k">Efficiency</td><td>Less efficient, as CPU time is wasted in constant checking.</td><td>Highly efficient, as CPU works only when necessary.</td></tr>
+      <tr><td class="k">Response time</td><td>Response may be delayed due to the continuous polling cycle.</td><td>Faster response, since the device alerts the CPU immediately.</td></tr>
+      <tr><td class="k">Hardware</td><td>No extra hardware is needed beyond basic I/O control lines.</td><td>Requires interrupt controller hardware and interrupt lines.</td></tr>
+      <tr><td class="k">Programming complexity</td><td>Simpler to implement; no context saving required.</td><td>More complex &mdash; involves saving CPU state, the ISR and restoring context.</td></tr>
+      <tr><td class="k">CPU idle time</td><td>High &mdash; CPU can be idle waiting for device readiness.</td><td>Low &mdash; CPU can execute other programs until interrupted.</td></tr>
+      <tr><td class="k">Suitability</td><td>Simple, low-speed or periodic devices.</td><td>Real-time and high-speed applications requiring immediate response.</td></tr>
+      <tr><td class="k">Example</td><td>Keyboard buffer checking in simple embedded systems.</td><td>Handling urgent tasks such as data transfer using interrupt-driven I/O or DMA.</td></tr>
+    </tbody>
+  </table>
+
+  <table class="tbl teal">
+    <thead><tr><th style="width:14%">Method</th><th style="width:43%">Advantages</th><th>Disadvantages</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Polling</td><td>Simple to design and implement; no special hardware required.</td><td>Wastes CPU time; poor performance in multi-device systems.</td></tr>
+      <tr><td class="k">Interrupts</td><td>Efficient CPU utilisation; quick response to events; ideal for multitasking systems.</td><td>Requires more hardware and complex software; interrupt handling overhead.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">Use cases of polling and interrupts</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:50%">Where polling is the right choice</th><th>Where interrupts are the right choice</th></tr></thead>
+    <tbody>
+      <tr><td>Simple microcontroller systems.</td><td>Real-time systems and high-speed I/O.</td></tr>
+      <tr><td>Periodic sensor monitoring.</td><td>Keyboard input, network data arrival.</td></tr>
+      <tr><td>Systems with predictable timing.</td><td>Critical event handling (for example an emergency stop in robotics).</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="anchor">##a-2-14##</span><span class="n">2.14</span> Advantages and Disadvantages of Interrupts</h2>
+
+  <div class="kv">
+    <div class="card"><div class="t">Advantages</div>
+      <p style="margin:0;font-size:9.1pt">&bull; Increases the efficiency of the CPU.<br>
+      &bull; Decreases the waiting time of the CPU.<br>
+      &bull; Stops the wastage of instruction cycles.<br>
+      &bull; Simplifies I/O operations by allowing devices to communicate directly with the CPU.</p></div>
+    <div class="card o"><div class="t">Disadvantages</div>
+      <p style="margin:0;font-size:9.1pt">&bull; The CPU must do a lot of work to handle interrupts and resume
+      its previous execution &mdash; overhead is required.<br>
+      &bull; That overhead can reduce the efficiency of the system.<br>
+      &bull; Interrupt storms can occur when there are high levels of interrupt activity.<br>
+      &bull; Priority inversion can occur when a low-priority task holds a resource needed by a higher-priority task.</p></div>
+  </div>
+
+  <p>Four further advantages are listed in the lecture in more detail:</p>
+  <ul class="tight">
+    <li><b>Real-time responsiveness</b> &mdash; interrupts permit a system to reply promptly to outside events or
+    signals, permitting real-time processing.</li>
+    <li><b>Efficient resource usage</b> &mdash; interrupt-driven structures are more efficient than systems that
+    depend on busy-waiting or polling strategies. Instead of continuously checking for the incidence of an
+    event, interrupts permit the processor to remain idle until an event occurs, conserving processing energy
+    and lowering energy intake.</li>
+    <li><b>Multitasking and concurrency</b> &mdash; interrupts allow multitasking by allowing one processor to
+    address multiple tasks concurrently.</li>
+    <li><b>Improved system throughput</b> &mdash; by handling events asynchronously, interrupts allow a device to
+    overlap computation with I/O operations or other responsibilities, maximising system throughput and
+    overall performance.</li>
+  </ul>

@@ -1,0 +1,83 @@
+
+  <h2 class="sec"><span class="anchor">##a-appD##</span><span class="n">D</span> Model Question Papers</h2>
+
+  <p class="lead" style="font-size:10pt">Two practice papers in the usual university pattern. Suggested time:
+  1 hour 30 minutes each. All questions are drawn from the eight lecture blocks of Unit 3.</p>
+
+  <h3 class="sub">Paper 1 &mdash; Sections A, B and C</h3>
+  <table class="tbl sm">
+    <thead><tr><th style="width:16%">Section</th><th style="width:16%">Marks</th><th>Questions</th></tr></thead>
+    <tbody>
+      <tr><td class="k">A &middot; 1</td><td>2</td><td>Define a peripheral device and name the four classes.</td></tr>
+      <tr><td class="k">A &middot; 2</td><td>2</td><td>What is an I/O command? Name the four types.</td></tr>
+      <tr><td class="k">A &middot; 3</td><td>2</td><td>Define interrupt latency.</td></tr>
+      <tr><td class="k">A &middot; 4</td><td>2</td><td>Name the three DMA registers and their functions.</td></tr>
+      <tr><td class="k">A &middot; 5</td><td>2</td><td>State Flynn&rsquo;s two classification dimensions.</td></tr>
+      <tr><td class="k">B &middot; 6</td><td>5</td><td>Explain source-initiated strobe control with a timing diagram.</td></tr>
+      <tr><td class="k">B &middot; 7</td><td>5</td><td>Explain the bus request / bus grant handshake of DMA.</td></tr>
+      <tr><td class="k">B &middot; 8</td><td>5</td><td>Compare UMA, NUMA and COMA with diagrams.</td></tr>
+      <tr><td class="k">B &middot; 9</td><td>5</td><td>A 4-stage pipeline executes 100 instructions. Find T<sub>k</sub>, T<sub>1</sub> and S.</td></tr>
+      <tr><td class="k">C &middot; 10</td><td>10</td><td>Explain asynchronous data transfer with strobe control and handshaking. Compare the two techniques.</td></tr>
+      <tr><td class="k">C &middot; 11</td><td>10</td><td>Explain DMA in detail: concept, controller, sequence and modes of operation.</td></tr>
+      <tr><td class="k">C &middot; 12</td><td>10</td><td>Explain Flynn&rsquo;s classification with a diagram for each class.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">Paper 2 &mdash; Sections A, B and C</h3>
+  <table class="tbl sm">
+    <thead><tr><th style="width:16%">Section</th><th style="width:16%">Marks</th><th>Questions</th></tr></thead>
+    <tbody>
+      <tr><td class="k">A &middot; 1</td><td>2</td><td>Why is an I/O interface required? Give two reasons.</td></tr>
+      <tr><td class="k">A &middot; 2</td><td>2</td><td>Differentiate maskable and non-maskable interrupts.</td></tr>
+      <tr><td class="k">A &middot; 3</td><td>2</td><td>Define programmed I/O.</td></tr>
+      <tr><td class="k">A &middot; 4</td><td>2</td><td>What is a mailbox in CPU&ndash;IOP communication?</td></tr>
+      <tr><td class="k">A &middot; 5</td><td>2</td><td>Define a pipeline hazard.</td></tr>
+      <tr><td class="k">B &middot; 6</td><td>5</td><td>Explain the interrupt handling mechanism in seven steps.</td></tr>
+      <tr><td class="k">B &middot; 7</td><td>5</td><td>Describe the working of a DMA controller with its registers.</td></tr>
+      <tr><td class="k">B &middot; 8</td><td>5</td><td>Explain the four forms of parallel processing with examples.</td></tr>
+      <tr><td class="k">B &middot; 9</td><td>5</td><td>Distinguish throughput and speedup, with one worked example of each.</td></tr>
+      <tr><td class="k">C &middot; 10</td><td>10</td><td>Explain programmed I/O, interrupt-driven I/O and DMA, and compare them.</td></tr>
+      <tr><td class="k">C &middot; 11</td><td>10</td><td>Explain instruction pipelining with a space&ndash;time diagram and derive the speedup formula.</td></tr>
+      <tr><td class="k">C &middot; 12</td><td>10</td><td>Explain the three types of pipeline hazards and the techniques used to handle them.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="anchor">##a-appE##</span><span class="n">E</span> Comprehensive Viva Questions with Answers</h2>
+
+  <table class="tbl teal sm">
+    <thead><tr><th style="width:6%">#</th><th style="width:42%">Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1</td><td>What are the three modes of data transfer?</td><td>Programmed I/O, interrupt-driven I/O and DMA.</td></tr>
+      <tr><td class="k">2</td><td>Who is the source and destination of every I/O transfer?</td><td>Memory, in both cases; the CPU only processes and routes the data.</td></tr>
+      <tr><td class="k">3</td><td>Why does a peripheral need an interface?</td><td>Because of differences in physical nature, speed, data codes/formats and operating modes.</td></tr>
+      <tr><td class="k">4</td><td>What is an I/O command?</td><td>The function code sent to a selected interface, which executes it on its peripheral.</td></tr>
+      <tr><td class="k">5</td><td>How many control lines does strobe control use?</td><td>One, in addition to the data bus.</td></tr>
+      <tr><td class="k">6</td><td>Which edge latches the data in strobe control?</td><td>The falling edge of the strobe.</td></tr>
+      <tr><td class="k">7</td><td>What problem does handshaking solve?</td><td>The initiator&rsquo;s inability to know whether the other unit received the data.</td></tr>
+      <tr><td class="k">8</td><td>Name the two handshaking signals in source-initiated transfer.</td><td>Data valid and data accepted.</td></tr>
+      <tr><td class="k">9</td><td>What replaces &ldquo;data accepted&rdquo; when the destination initiates?</td><td>&ldquo;Ready for data&rdquo;.</td></tr>
+      <tr><td class="k">10</td><td>When is an interrupt recognised?</td><td>At the end of the current instruction.</td></tr>
+      <tr><td class="k">11</td><td>What is a trap?</td><td>An internal hardware interrupt caused by an instruction error such as overflow.</td></tr>
+      <tr><td class="k">12</td><td>What is stored on the stack during an interrupt?</td><td>The program counter and the processor registers, that is, the execution context.</td></tr>
+      <tr><td class="k">13</td><td>Where is the IVT located in a Cortex-M device?</td><td>At the beginning of code memory (flash), with 154 entries on the TM4C123GH6PM.</td></tr>
+      <tr><td class="k">14</td><td>How is the IVT entry address computed?</td><td>Four times the exception number, measured from the table base.</td></tr>
+      <tr><td class="k">15</td><td>What determines whether a level-triggered request repeats?</td><td>Whether the device withdraws the line after the CPU acknowledges; if it does not, the ISR repeats.</td></tr>
+      <tr><td class="k">16</td><td>Why is programmed I/O wasteful?</td><td>The CPU waits in a polling loop while a slower device completes each transfer.</td></tr>
+      <tr><td class="k">17</td><td>What makes the printer status become &ldquo;not ready&rdquo;?</td><td>Writing a character into the printer&rsquo;s data register.</td></tr>
+      <tr><td class="k">18</td><td>State the two I/O addressing schemes.</td><td>Memory-mapped I/O and isolated I/O.</td></tr>
+      <tr><td class="k">19</td><td>How many addresses do 10 lines give in isolated I/O?</td><td>1024 memory addresses and 1024 separate port addresses.</td></tr>
+      <tr><td class="k">20</td><td>What does BR mean and who raises it?</td><td>Bus request; the DMA controller raises it to ask the CPU for the bus.</td></tr>
+      <tr><td class="k">21</td><td>What is the high-impedance state for?</td><td>To disconnect the CPU from the bus so the DMA controller can drive it without contention.</td></tr>
+      <tr><td class="k">22</td><td>Which register stops a DMA transfer?</td><td>The word count register, when it reaches zero.</td></tr>
+      <tr><td class="k">23</td><td>Distinguish burst mode from cycle stealing.</td><td>Burst holds the bus for a whole block; cycle stealing takes it for one word at a time.</td></tr>
+      <tr><td class="k">24</td><td>What distinguishes an I/O processor from a DMA controller?</td><td>The I/O processor has local memory and executes its own I/O program; the controller only moves a block.</td></tr>
+      <tr><td class="k">25</td><td>How do the CPU and IOP communicate?</td><td>Through a memory-resident mailbox with a full/empty flag.</td></tr>
+      <tr><td class="k">26</td><td>Name the four forms of parallelism.</td><td>Bit-level, instruction-level, data-level and task-level.</td></tr>
+      <tr><td class="k">27</td><td>Which Flynn class has no commercial general-purpose machine?</td><td>MISD.</td></tr>
+      <tr><td class="k">28</td><td>Which class does a multicore processor belong to?</td><td>MIMD.</td></tr>
+      <tr><td class="k">29</td><td>Name the four stages of the instruction pipeline.</td><td>FI, DA, FO and EX.</td></tr>
+      <tr><td class="k">30</td><td>What is the maximum speedup of a k-stage pipeline?</td><td>k, approached as the number of instructions grows.</td></tr>
+      <tr><td class="k">31</td><td>Which hazard does a load followed by a dependent instruction create?</td><td>A data hazard that forwarding cannot remove; one stall cycle is needed.</td></tr>
+      <tr><td class="k">32</td><td>Define throughput in one sentence.</td><td>The amount of work completed per unit time, measured in instructions per second for a processor.</td></tr>
+    </tbody>
+  </table>

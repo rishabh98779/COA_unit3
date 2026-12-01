@@ -1,0 +1,266 @@
+
+  <h2 class="sec"><span class="anchor">##a-4-7##</span><span class="n">4.7</span> The DMA Controller</h2>
+
+  <p>The DMA controller communicates with the CPU through the <b>data bus and control lines</b>. The
+  <b>DMA select</b> signal is used for selecting the controller, and the <b>register select</b> signal is for
+  selecting one of its registers.</p>
+  <ul class="tight">
+    <li>When the <b>bus grant signal is zero</b>, the CPU communicates through the data bus to read or write into
+    the DMA registers.</li>
+    <li>When the <b>bus grant is one</b>, the DMA controller takes control of the buses and transfers the data
+    between the memory and I/O.</li>
+  </ul>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 320" width="100%">
+        <defs>
+          <marker id="f47a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#0E7C86"/></marker>
+          <marker id="f47b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+        </defs>
+        <rect x="16" y="24" width="132" height="52" rx="5" fill="#0E2740"/>
+        <text x="82" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">CPU</text>
+        <rect x="16" y="238" width="132" height="52" rx="5" fill="#0E2740"/>
+        <text x="82" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">MEMORY</text>
+
+        <rect x="256" y="52" width="238" height="238" rx="7" fill="#fff" stroke="#DE7A2E" stroke-width="1.8"/>
+        <text x="375" y="78" text-anchor="middle" font-size="12.4" font-weight="700" fill="#B35F17">DMA CONTROLLER</text>
+        <g font-size="9.4" text-anchor="middle">
+          <rect x="270" y="92" width="210" height="34" rx="3" fill="#FDF1E6" stroke="#DE7A2E"/>
+          <text x="375" y="106" font-weight="600" fill="#B35F17">address register</text>
+          <text x="375" y="120" fill="#5B6876">incremented after each word</text>
+          <rect x="270" y="136" width="210" height="34" rx="3" fill="#FDF1E6" stroke="#DE7A2E"/>
+          <text x="375" y="150" font-weight="600" fill="#B35F17">word count register</text>
+          <text x="375" y="164" fill="#5B6876">decremented; zero marks the end</text>
+          <rect x="270" y="180" width="210" height="34" rx="3" fill="#FDF1E6" stroke="#DE7A2E"/>
+          <text x="375" y="194" font-weight="600" fill="#B35F17">control register</text>
+          <text x="375" y="208" fill="#5B6876">mode of transfer: read or write</text>
+          <rect x="270" y="224" width="210" height="30" rx="3" fill="#F7F9FB" stroke="#C7D3DE"/>
+          <text x="375" y="243" fill="#17395C">data buffer / bus interface</text>
+        </g>
+
+        <rect x="548" y="66" width="136" height="52" rx="5" fill="#F7F9FB" stroke="#C7D3DE"/>
+        <text x="616" y="90" text-anchor="middle" font-size="10.6" font-weight="700" fill="#17395C">I/O DEVICE</text>
+        <text x="616" y="106" text-anchor="middle" font-size="8.8" fill="#5B6876">DMA request source</text>
+
+        <path d="M148 44 H204 V104 H252" stroke="#DE7A2E" stroke-width="1.6" fill="none" marker-end="url(#f47b)"/>
+        <text x="206" y="38" text-anchor="middle" font-size="8.8" fill="#B35F17">BR / BG / DMA select</text>
+        <path d="M148 264 H252" stroke="#0E7C86" stroke-width="2" fill="none" marker-end="url(#f47a)"/>
+        <text x="200" y="256" text-anchor="middle" font-size="8.8" fill="#0A5F67">address / data</text>
+
+        <path d="M548 84 H498" stroke="#DE7A2E" stroke-width="1.6" fill="none" marker-end="url(#f47b)"/>
+        <text x="523" y="76" text-anchor="middle" font-size="8.4" fill="#B35F17">request</text>
+        <path d="M498 118 H548" stroke="#0E7C86" stroke-width="1.6" fill="none" marker-end="url(#f47a)"/>
+        <text x="523" y="134" text-anchor="middle" font-size="8.4" fill="#0A5F67">acknowledge</text>
+        <path d="M498 240 H548" stroke="#0E7C86" stroke-width="2" fill="none" marker-end="url(#f47a)"/>
+        <text x="523" y="232" text-anchor="middle" font-size="8.4" fill="#0A5F67">data words</text>
+        <rect x="548" y="214" width="136" height="52" rx="5" fill="#F7F9FB" stroke="#C7D3DE"/>
+        <text x="616" y="238" text-anchor="middle" font-size="10.6" font-weight="700" fill="#17395C">DATA PATH</text>
+        <text x="616" y="254" text-anchor="middle" font-size="8.8" fill="#5B6876">memory &#8596; device</text>
+        <text x="350" y="308" text-anchor="middle" font-size="9.8" font-style="italic" fill="#5B6876">
+          when BG = 0 the CPU reads or writes these registers; when BG = 1 the controller drives memory and device</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 4.6</b> &mdash; Block diagram of the DMA controller. The address register points into
+    memory, the word count register stops the transfer at zero, and the control register says whether the
+    block is being written to memory or read from it.</figcaption>
+  </figure>
+
+  <div class="box key">
+    <div class="box-title">How the registers work together</div>
+    <p style="margin-bottom:0">The <b>address register</b> specifies the desired location of the memory and is
+    incremented after each word is transferred. The <b>word count register</b> holds the number of words to be
+    transferred and is decremented after each transfer until it is zero; when it is zero it indicates the end
+    of the transfer, after which the bus grant signal from the CPU is made low and the CPU returns to normal
+    operation. The <b>control register</b> specifies the mode of transfer, read or write.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-4-8##</span><span class="n">4.8</span> The DMA Transfer Sequence</h2>
+
+  <p>The DMA request signal is given from the I/O device to the DMA controller. The DMA then sends the bus
+  request signal to the CPU, in response to which the CPU disables its current instructions and initialises
+  the DMA by sending the following information:</p>
+  <ul class="tight">
+    <li>the <b>starting address of the memory block</b> where the data are available (for read) and where data
+    are to be stored (for write);</li>
+    <li>the <b>word count</b>, which is the number of words in the memory block;</li>
+    <li>the <b>control</b> information that specifies the mode of transfer;</li>
+    <li>a <b>bus grant of 1</b>, so that the DMA controller can take control of the buses.</li>
+  </ul>
+  <p>The DMA then sends the <b>DMA acknowledge</b> signal, in response to which the peripheral device puts the
+  words on the data bus (for write) or receives a word from the data bus (for read).</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 300" width="100%">
+        <defs>
+          <marker id="f48a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#5B6876"/></marker>
+        </defs>
+        <g font-size="9.4">
+          <text x="120" y="18" text-anchor="middle" font-weight="700" fill="#0E2740">device</text>
+          <text x="340" y="18" text-anchor="middle" font-weight="700" fill="#0E2740">DMA controller</text>
+          <text x="560" y="18" text-anchor="middle" font-weight="700" fill="#0E2740">CPU</text>
+          <line x1="120" y1="26" x2="120" y2="286" stroke="#C7D3DE" stroke-dasharray="4 4"/>
+          <line x1="340" y1="26" x2="340" y2="286" stroke="#C7D3DE" stroke-dasharray="4 4"/>
+          <line x1="560" y1="26" x2="560" y2="286" stroke="#C7D3DE" stroke-dasharray="4 4"/>
+
+          <path d="M126 46 H334" stroke="#DE7A2E" stroke-width="1.5" marker-end="url(#f48a)"/>
+          <text x="230" y="40" text-anchor="middle" fill="#B35F17">1. DMA request</text>
+
+          <path d="M346 80 H554" stroke="#DE7A2E" stroke-width="1.5" marker-end="url(#f48a)"/>
+          <text x="450" y="74" text-anchor="middle" fill="#B35F17">2. bus request</text>
+
+          <path d="M554 114 H346" stroke="#0E7C86" stroke-width="1.5" marker-end="url(#f47a)"/>
+          <text x="450" y="108" text-anchor="middle" fill="#0A5F67">3. starting address, word count, control</text>
+
+          <path d="M554 148 H346" stroke="#0E7C86" stroke-width="1.5" marker-end="url(#f47a)"/>
+          <text x="450" y="142" text-anchor="middle" fill="#0A5F67">4. bus grant = 1</text>
+
+          <path d="M334 182 H126" stroke="#DE7A2E" stroke-width="1.5" marker-end="url(#f48a)"/>
+          <text x="230" y="176" text-anchor="middle" fill="#B35F17">5. DMA acknowledge</text>
+
+          <path d="M126 216 H334" stroke="#0E7C86" stroke-width="1.5" marker-end="url(#f47a)"/>
+          <text x="230" y="210" text-anchor="middle" fill="#0A5F67">6. data word transferred</text>
+
+          <path d="M340 250 H560" stroke="#5B6876" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#f48a)"/>
+          <text x="450" y="244" text-anchor="middle" fill="#5B6876">7. interrupt when the count reaches zero</text>
+        </g>
+        <text x="350" y="292" text-anchor="middle" font-size="9.8" font-style="italic" fill="#5B6876">
+          steps 5 and 6 repeat once per data word; only steps 1, 2, 3, 4 and 7 involve the CPU</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 4.7</b> &mdash; The DMA transfer sequence as a message chart. The CPU appears only at the
+    start (granting the bus and programming the controller) and at the end (receiving the completion
+    interrupt).</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-4-9##</span><span class="n">4.9</span> DMA Operation</h2>
+
+  <p>The lecture summarises the whole operation as a short conversation between the CPU and the controller:</p>
+  <ul class="tight">
+    <li>The CPU tells the DMA controller: <b>read/write</b>, the <b>device address</b>, the <b>starting
+    address of the memory block</b> for data, and the <b>amount of data</b> to be transferred.</li>
+    <li>The CPU carries on with other work.</li>
+    <li>The DMA controller deals with the transfer.</li>
+    <li>The DMA controller sends an interrupt when finished.</li>
+  </ul>
+
+  <div class="box key">
+    <div class="box-title">Four numbers are enough</div>
+    <p style="margin-bottom:0">Everything the controller needs is: <b>where in memory</b> (address register),
+    <b>how many words</b> (word count register), <b>which direction</b> (control register) and <b>which
+    device</b> (device address). Once those four are programmed, the CPU is not needed until the count reaches
+    zero.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-4-10##</span><span class="n">4.10</span> DMA Burst and Cycle Stealing</h2>
+
+  <p>The transfer of data between the memory and I/O is facilitated in two ways:</p>
+  <ul class="tight">
+    <li><b>DMA burst</b> &mdash; the block of data consisting of a number of memory words is transferred at a
+    time.</li>
+    <li><b>Cycle stealing</b> &mdash; DMA transfers one data word at a time, after which it must return control of
+    the buses to the CPU.</li>
+  </ul>
+
+  <p>The lecture adds the reasoning behind cycle stealing:</p>
+  <ul class="tight">
+    <li>The CPU is usually much faster than I/O (DMA), thus the CPU uses most of the memory cycles.</li>
+    <li>The DMA controller <b>steals the memory cycles from the CPU</b>.</li>
+    <li>For those stolen cycles, the CPU remains idle.</li>
+    <li>For a slow CPU, the DMA controller may steal most of the memory cycles, which may cause the CPU to
+    remain idle for a long time.</li>
+  </ul>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 320" width="100%">
+        <g font-size="10.6">
+          <text x="16" y="16" font-size="11.2" font-weight="700" fill="#0E2740">(a) DMA burst &mdash; the CPU stops for the whole block</text>
+          <text x="126" y="46" text-anchor="end" font-weight="600" fill="#17395C">CPU</text>
+          <rect x="134" y="30" width="120" height="22" rx="2" fill="#0E2740"/>
+          <text x="194" y="46" text-anchor="middle" font-size="9" fill="#fff">works</text>
+          <rect x="254" y="30" width="300" height="22" rx="2" fill="#C7D3DE"/>
+          <text x="404" y="46" text-anchor="middle" font-size="9" fill="#44525F">halted / bus granted</text>
+          <rect x="554" y="30" width="120" height="22" rx="2" fill="#0E2740"/>
+          <text x="614" y="46" text-anchor="middle" font-size="9" fill="#fff">resumes</text>
+
+          <text x="126" y="84" text-anchor="end" font-weight="600" fill="#17395C">memory bus</text>
+          <rect x="134" y="68" width="120" height="22" rx="2" fill="#E7F3F4" stroke="#0E7C86"/>
+          <text x="194" y="84" text-anchor="middle" font-size="9" fill="#0A5F67">CPU</text>
+          <rect x="254" y="68" width="300" height="22" rx="2" fill="#DE7A2E"/>
+          <text x="404" y="84" text-anchor="middle" font-size="9" fill="#fff">DMA moves word 1 &#8230; word n as one block</text>
+          <rect x="554" y="68" width="120" height="22" rx="2" fill="#E7F3F4" stroke="#0E7C86"/>
+          <text x="614" y="84" text-anchor="middle" font-size="9" fill="#0A5F67">CPU</text>
+
+          <text x="16" y="136" font-size="11.2" font-weight="700" fill="#0E2740">(b) cycle stealing &mdash; the CPU loses one cycle at a time</text>
+          <text x="126" y="166" text-anchor="end" font-weight="600" fill="#17395C">CPU</text>
+          <g fill="#0E2740">
+            <rect x="134" y="150" width="52" height="22" rx="2"/><rect x="200" y="150" width="52" height="22" rx="2"/>
+            <rect x="266" y="150" width="52" height="22" rx="2"/><rect x="332" y="150" width="52" height="22" rx="2"/>
+            <rect x="398" y="150" width="52" height="22" rx="2"/><rect x="464" y="150" width="52" height="22" rx="2"/>
+            <rect x="530" y="150" width="52" height="22" rx="2"/><rect x="596" y="150" width="78" height="22" rx="2"/>
+          </g>
+          <text x="126" y="204" text-anchor="end" font-weight="600" fill="#17395C">DMA</text>
+          <g fill="#DE7A2E">
+            <rect x="186" y="188" width="14" height="22"/><rect x="252" y="188" width="14" height="22"/>
+            <rect x="318" y="188" width="14" height="22"/><rect x="384" y="188" width="14" height="22"/>
+            <rect x="450" y="188" width="14" height="22"/><rect x="516" y="188" width="14" height="22"/>
+          </g>
+          <text x="350" y="230" text-anchor="middle" font-size="9.6" fill="#5B6876">one word per steal; the CPU continues between steals</text>
+
+          <text x="16" y="266" font-size="10.4" fill="#5B6876">burst: highest DMA throughput, but the CPU is frozen for the whole block</text>
+          <text x="16" y="284" font-size="10.4" fill="#5B6876">cycle stealing: the CPU keeps running, at the cost of being slowed down</text>
+          <text x="16" y="302" font-size="10.4" fill="#5B6876">both are ways of sharing one memory bus between two masters</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 4.8</b> &mdash; Burst mode versus cycle stealing. In burst mode the controller keeps the
+    bus until the whole block is moved; in cycle stealing it takes the bus for one word, returns it, and asks
+    again for the next.</figcaption>
+  </figure>
+
+  <div class="box note">
+    <div class="box-title">Reconciling two statements in the source</div>
+    <p style="margin-bottom:0">The lecture says both &ldquo;during DMA the CPU is idle&rdquo; and &ldquo;the CPU carries on with
+    other work&rdquo;. Both are true, for different modes. In <b>burst</b> mode the CPU is halted (or at least
+    denied the bus) for the whole block, so it is genuinely idle. In <b>cycle stealing</b> the CPU runs
+    between steals and is idle only during the stolen memory cycles. The exam-safe sentence is: <i>the CPU is
+    relieved of moving the data; how much it is slowed depends on the sharing policy.</i></p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-4-11##</span><span class="n">4.11</span> Advantages and Disadvantages of DMA</h2>
+
+  <div class="kv">
+    <div class="card"><div class="t">Advantages</div>
+      <p style="margin:0;font-size:9.1pt">&bull; <b>Faster data transfer</b> &mdash; peripherals transfer directly to and
+      from memory without CPU intervention, significantly speeding up memory operations.<br>
+      &bull; <b>Reduced CPU overhead</b> &mdash; the CPU is free for other tasks.<br>
+      &bull; <b>Improved system performance</b> &mdash; CPU cycles are freed for other processes.<br>
+      &bull; <b>Simplified software</b> &mdash; peripherals handle transfers independently of the CPU.</p></div>
+    <div class="card o"><div class="t">Disadvantages</div>
+      <p style="margin:0;font-size:9.1pt">&bull; <b>Increased complexity</b> &mdash; additional hardware and software.<br>
+      &bull; <b>Hardware cost</b> &mdash; controllers add to the system cost.<br>
+      &bull; <b>Bus contention</b> &mdash; DMA can delay CPU access to memory.<br>
+      &bull; <b>Cache coherence issues</b> if not managed carefully.<br>
+      &bull; <b>Limited scalability</b> with multiple competing controllers.<br>
+      &bull; <b>Debugging challenges</b> &mdash; errors are hard to isolate.</p></div>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-4-12##</span><span class="n">4.12</span> Programmed I/O vs Interrupt-Driven I/O vs DMA</h2>
+
+  <table class="tbl">
+    <thead><tr><th style="width:18%">Basis</th><th style="width:27%">Programmed I/O</th><th style="width:27%">Interrupt-driven I/O</th><th>DMA</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Who initiates</td><td>The CPU, through an I/O instruction.</td><td>The device, when it is ready.</td><td>The device, through the DMA controller.</td></tr>
+      <tr><td class="k">CPU role</td><td>Issues commands and moves every word; waits in a polling loop.</td><td>Executes the ISR for each transfer; free in between.</td><td>Programs the controller once, then is free until completion.</td></tr>
+      <tr><td class="k">Data path</td><td>Device &rarr; interface &rarr; CPU register &rarr; memory.</td><td>Device &rarr; interface &rarr; CPU register &rarr; memory (inside the ISR).</td><td>Device &harr; memory directly over the bus.</td></tr>
+      <tr><td class="k">CPU overhead</td><td>Highest &mdash; busy-wait for every word.</td><td>Moderate &mdash; context save/restore per interrupt.</td><td>Lowest &mdash; one setup and one completion interrupt per block.</td></tr>
+      <tr><td class="k">Speed</td><td>Slowest, limited by the polling loop.</td><td>Faster than programmed I/O.</td><td>Fastest, limited only by memory and bus bandwidth.</td></tr>
+      <tr><td class="k">Hardware</td><td>Minimal.</td><td>Interrupt controller and interrupt lines.</td><td>DMA controller plus bus arbitration logic.</td></tr>
+      <tr><td class="k">Best for</td><td>Simple, low-speed devices; boot and diagnostics.</td><td>Slow, irregular devices such as keyboards.</td><td>High-speed block transfers: disks, networks, graphics.</td></tr>
+    </tbody>
+  </table>

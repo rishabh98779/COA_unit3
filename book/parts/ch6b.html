@@ -1,0 +1,192 @@
+
+  <h2 class="sec"><span class="anchor">##a-6-5##</span><span class="n">6.5</span> Flynn&rsquo;s Classification: The Idea</h2>
+
+<figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 225" width="100%">
+        <text x="350" y="20" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0E2740">data streams</text>
+        <text x="188" y="44" text-anchor="middle" font-size="10.2" font-weight="600" fill="#0A5F67">single</text>
+        <text x="472" y="44" text-anchor="middle" font-size="10.2" font-weight="600" fill="#0A5F67">multiple</text>
+        <text x="112" y="130" text-anchor="middle" font-size="10.2" font-weight="600" fill="#0A5F67" transform="rotate(-90 112 130)">instruction streams</text>
+        <text x="134" y="100" text-anchor="middle" font-size="10.2" font-weight="600" fill="#0A5F67">single</text>
+        <text x="134" y="176" text-anchor="middle" font-size="10.2" font-weight="600" fill="#0A5F67">multiple</text>
+
+        <rect x="160" y="54" width="250" height="66" rx="6" fill="#0E2740"/>
+        <text x="285" y="82" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">SISD</text>
+        <text x="285" y="102" text-anchor="middle" font-size="9.6" fill="#9FD3D9">single instruction, single data</text>
+
+        <rect x="424" y="54" width="250" height="66" rx="6" fill="#0E7C86"/>
+        <text x="549" y="82" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">SIMD</text>
+        <text x="549" y="102" text-anchor="middle" font-size="9.6" fill="#D9F0F2">single instruction, multiple data</text>
+
+        <rect x="160" y="132" width="250" height="66" rx="6" fill="#FDF1E6" stroke="#DE7A2E" stroke-width="1.8"/>
+        <text x="285" y="160" text-anchor="middle" font-size="13.5" font-weight="700" fill="#B35F17">MISD</text>
+        <text x="285" y="180" text-anchor="middle" font-size="9.6" fill="#B35F17">multiple instruction, single data</text>
+
+        <rect x="424" y="132" width="250" height="66" rx="6" fill="#17395C"/>
+        <text x="549" y="160" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">MIMD</text>
+        <text x="549" y="180" text-anchor="middle" font-size="9.6" fill="#BBD0E0">multiple instruction, multiple data</text>
+
+        <text x="350" y="216" text-anchor="middle" font-size="9.8" font-style="italic" fill="#8FA3B5">MISD exists as a category but has no successful commercial general-purpose implementation</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 6.4</b> &mdash; Flynn&rsquo;s taxonomy as a two-by-two grid. The columns are data streams and
+    the rows are instruction streams; each cell is one architecture class. The two axes are independent: how
+    many instruction streams, and how many data streams the machine can handle at one time.</figcaption>
+  </figure>
+
+  <p><b>Flynn&rsquo;s classification</b> classifies computer architecture by the number of <b>instruction streams</b>
+  and the number of <b>data streams</b> available to the processor. There are two axes, each with two
+  values, so there are 2 &#215; 2 = <b>four</b> possible combinations.</p>
+
+  <h2 class="sec"><span class="anchor">##a-6-6##</span><span class="n">6.6</span> SISD &mdash; Single Instruction, Single Data</h2>
+
+  <div class="box def">
+    <div class="box-title">SISD &mdash; Single Instruction stream, Single Data stream</div>
+    <p style="margin-bottom:0">In this model, a <b>single processor</b> executes a single instruction stream
+    operating on data stored in a single memory. Instructions are executed sequentially, so SISD corresponds
+    to the traditional uniprocessor computer.</p>
+  </div>
+
+  <p>Although a SISD machine can have more than one functional unit &mdash; a separate arithmetic unit, for
+  example &mdash; only one instruction is issued at a time, and the units are driven from the same control
+  unit. The lecture cites the <b>Intel 80486</b> as the standard example of a SISD machine.</p>
+
+  <h2 class="sec"><span class="anchor">##a-6-7##</span><span class="n">6.7</span> SIMD &mdash; Single Instruction, Multiple Data</h2>
+
+  <div class="box def">
+    <div class="box-title">SIMD &mdash; Single Instruction stream, Multiple Data stream</div>
+    <p style="margin-bottom:0">A <b>single instruction</b> is applied simultaneously to a <b>set of data</b>. The
+    processors are identical and perform the same operation in lock-step on different data elements, which
+    makes SIMD the natural model for problems such as image processing, where the same operation is applied to
+    every pixel.</p>
+  </div>
+
+  <p>The lecture&rsquo;s standard example is the <b>array processor</b>: a control unit broadcasts one instruction
+  to many processing elements, each holding one element of the array. Modern <b>vector processors</b>, SIMD
+  instruction extensions in general-purpose CPUs, and GPUs all belong to this class.</p>
+
+  <h2 class="sec"><span class="anchor">##a-6-8##</span><span class="n">6.8</span> MISD &mdash; Multiple Instruction, Single Data</h2>
+
+  <div class="box def">
+    <div class="box-title">MISD &mdash; Multiple Instruction stream, Single Data stream</div>
+    <p style="margin-bottom:0">Multiple instructions operate on <b>one data stream</b>. Several processing units
+    receive different instructions but work on the same data, so the data flows through a chain of
+    processors, each applying its own operation.</p>
+  </div>
+
+  <p>This is the least common of the four classes. The lecture states that no commercially successful
+  general-purpose MISD machine exists. Its practical realisation is the <b>systolic array</b>, and the
+  architectural principle appears in fault-tolerant systems, where several processors execute the same data
+  with different programs and a voter compares their results.</p>
+
+  <h2 class="sec"><span class="anchor">##a-6-9##</span><span class="n">6.9</span> MIMD &mdash; Multiple Instruction, Multiple Data</h2>
+
+  <div class="box def">
+    <div class="box-title">MIMD &mdash; Multiple Instruction stream, Multiple Data stream</div>
+    <p style="margin-bottom:0">A set of <b>processors</b> executes <b>different instruction streams</b> on
+    <b>different data</b>, each processor having its own control unit. Processors may share memory or may each
+    have private memory connected by a network.</p>
+  </div>
+
+  <p>MIMD is the class that includes essentially every parallel computer built today: multicore processors,
+  symmetric multiprocessors, clusters and distributed systems. It is also the most flexible class, because
+  each processor can be running an unrelated program.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 400" width="100%">
+        <g font-size="9.4" text-anchor="middle">
+          <rect x="10" y="10" width="330" height="186" rx="6" fill="#fff" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="175" y="32" font-size="11.6" font-weight="700" fill="#0E2740">SISD</text>
+          <rect x="40" y="46" width="80" height="28" rx="3" fill="#0E2740"/><text x="80" y="64" fill="#fff">control unit</text>
+          <rect x="140" y="46" width="80" height="28" rx="3" fill="#E7F3F4" stroke="#0E7C86"/><text x="180" y="64" fill="#0A5F67">ALU</text>
+          <path d="M120 60 H138" stroke="#DE7A2E" stroke-width="1.5"/>
+          <path d="M220 60 H250 V96" stroke="#0E7C86" stroke-width="1.4" fill="none"/>
+          <rect x="180" y="96" width="90" height="34" rx="3" fill="#F7F9FB" stroke="#C7D3DE"/><text x="225" y="118" fill="#17395C">memory</text>
+          <path d="M180 82 V94" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="175" y="156" fill="#5B6876">one instruction at a time,</text>
+          <text x="175" y="172" fill="#5B6876">one data element at a time</text>
+
+          <rect x="360" y="10" width="330" height="186" rx="6" fill="#fff" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="525" y="32" font-size="11.6" font-weight="700" fill="#0E2740">SIMD</text>
+          <rect x="380" y="46" width="90" height="28" rx="3" fill="#0E2740"/><text x="425" y="64" fill="#fff">control unit</text>
+          <g fill="#E7F3F4" stroke="#0E7C86">
+            <rect x="500" y="42" width="52" height="22" rx="2"/><rect x="560" y="42" width="52" height="22" rx="2"/>
+            <rect x="500" y="72" width="52" height="22" rx="2"/><rect x="560" y="72" width="52" height="22" rx="2"/>
+          </g>
+          <g fill="#0A5F67">
+            <text x="526" y="57">PE1</text><text x="586" y="57">PE2</text>
+            <text x="526" y="87">PE3</text><text x="586" y="87">PE4</text>
+          </g>
+          <path d="M470 60 H498" stroke="#DE7A2E" stroke-width="1.5"/>
+          <path d="M425 74 V96" stroke="#DE7A2E" stroke-width="1.4"/>
+          <text x="525" y="126" fill="#5B6876">one instruction broadcast to all units;</text>
+          <text x="525" y="142" fill="#5B6876">each unit works on its own data element</text>
+          <text x="525" y="168" fill="#0A5F67">array / vector processors, GPUs</text>
+
+          <rect x="10" y="206" width="330" height="186" rx="6" fill="#fff" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="175" y="228" font-size="11.6" font-weight="700" fill="#0E2740">MISD</text>
+          <rect x="36" y="244" width="66" height="26" rx="3" fill="#FDF1E6" stroke="#DE7A2E"/><text x="69" y="261" fill="#B35F17">CU 1</text>
+          <rect x="120" y="244" width="66" height="26" rx="3" fill="#FDF1E6" stroke="#DE7A2E"/><text x="153" y="261" fill="#B35F17">CU 2</text>
+          <rect x="204" y="244" width="66" height="26" rx="3" fill="#FDF1E6" stroke="#DE7A2E"/><text x="237" y="261" fill="#B35F17">CU 3</text>
+          <path d="M69 270 V290 H237 V270" stroke="#0E7C86" stroke-width="1.4" fill="none"/>
+          <rect x="120" y="300" width="66" height="30" rx="3" fill="#F7F9FB" stroke="#C7D3DE"/><text x="153" y="320" fill="#17395C">data</text>
+          <path d="M153 290 V298" stroke="#0E7C86" stroke-width="1.4"/>
+          <text x="175" y="352" fill="#5B6876">different instructions applied to one stream,</text>
+          <text x="175" y="368" fill="#5B6876">flowing through a chain of processors</text>
+          <text x="175" y="386" fill="#B35F17">systolic arrays; no commercial general-purpose machine</text>
+
+          <rect x="360" y="206" width="330" height="186" rx="6" fill="#fff" stroke="#C7D3DE" stroke-width="1.4"/>
+          <text x="525" y="228" font-size="11.6" font-weight="700" fill="#0E2740">MIMD</text>
+          <g fill="#17395C">
+            <rect x="382" y="244" width="74" height="30" rx="3"/><rect x="470" y="244" width="74" height="30" rx="3"/>
+            <rect x="558" y="244" width="74" height="30" rx="3"/>
+          </g>
+          <text x="419" y="264" fill="#fff">P1</text><text x="507" y="264" fill="#fff">P2</text><text x="595" y="264" fill="#fff">P3</text>
+          <g fill="#E7F3F4" stroke="#0E7C86">
+            <rect x="382" y="292" width="74" height="26" rx="3"/><rect x="470" y="292" width="74" height="26" rx="3"/>
+            <rect x="558" y="292" width="74" height="26" rx="3"/>
+          </g>
+          <text x="419" y="309" fill="#0A5F67">I1 / D1</text><text x="507" y="309" fill="#0A5F67">I2 / D2</text><text x="595" y="309" fill="#0A5F67">I3 / D3</text>
+          <line x1="419" y1="274" x2="419" y2="290" stroke="#C7D3DE"/>
+          <line x1="507" y1="274" x2="507" y2="290" stroke="#C7D3DE"/>
+          <line x1="595" y1="274" x2="595" y2="290" stroke="#C7D3DE"/>
+          <text x="525" y="344" fill="#5B6876">each processor has its own control unit,</text>
+          <text x="525" y="360" fill="#5B6876">its own instruction stream and its own data</text>
+          <text x="525" y="384" fill="#0A5F67">multicores, SMPs, clusters</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 6.5</b> &mdash; The four Flynn classes drawn side by side. Note the number of control units
+    and the number of data streams in each panel: SISD one of each, SIMD one control over many data paths,
+    MISD many controls over one data path, MIMD one control per processor.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-6-10##</span><span class="n">6.10</span> Comparing the Four Classes</h2>
+
+  <table class="tbl">
+    <thead><tr><th style="width:9%">Class</th><th style="width:22%">Instruction streams</th><th style="width:20%">Data streams</th><th style="width:27%">Key property</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td class="k">SISD</td><td>One</td><td>One</td><td>Sequential execution in a single uniprocessor</td><td>Intel 80486 and other classic uniprocessors</td></tr>
+      <tr><td class="k">SIMD</td><td>One</td><td>Many</td><td>Same operation applied to many data elements in lock-step</td><td>Array and vector processors; GPUs; SIMD extensions</td></tr>
+      <tr><td class="k">MISD</td><td>Many</td><td>One</td><td>Different operations applied to a single stream</td><td>Systolic arrays; fault-tolerant replicated systems</td></tr>
+      <tr><td class="k">MIMD</td><td>Many</td><td>Many</td><td>Independent processors with private control; the general case</td><td>Multicore processors, SMP servers, clusters</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">6.10.1 Advantages and disadvantages of parallel processing</h3>
+  <div class="kv">
+    <div class="card"><div class="t">Advantages</div>
+      <p style="margin:0;font-size:9.1pt">&bull; Reduced execution time for large problems.<br>
+      &bull; Higher throughput and better utilisation of resources.<br>
+      &bull; Ability to solve problems that are too large for one processor.<br>
+      &bull; Scalability: more units can be added as demand grows.<br>
+      &bull; Fault tolerance through replication.</p></div>
+    <div class="card o"><div class="t">Disadvantages</div>
+      <p style="margin:0;font-size:9.1pt">&bull; Programming complexity: work must be partitioned and synchronised.<br>
+      &bull; Communication and synchronisation overhead.<br>
+      &bull; Not all algorithms can be parallelised.<br>
+      &bull; Higher hardware cost and power consumption.<br>
+      &bull; Debugging and verification are harder.</p></div>
+  </div>

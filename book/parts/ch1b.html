@@ -1,0 +1,514 @@
+
+  <h2 class="sec"><span class="anchor">##a-1-8##</span><span class="n">1.8</span> Synchronous and Asynchronous Data Transfer</h2>
+
+  <p>Before we can discuss strobe and handshaking, we need the distinction they exist to solve. The
+  internal operations in a digital system are synchronised by means of <b>clock pulses</b> supplied by a
+  common pulse generator.</p>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; synchronous transfer</div>
+    <p style="margin-bottom:0">If the registers in the interface <b>share a common clock</b> with the CPU
+    registers, the transfer between the two units is said to be <b>synchronous</b>.</p>
+  </div>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; asynchronous transfer</div>
+    <p style="margin-bottom:0">In most cases the internal timing in each unit is independent of the other,
+    in that each uses its own <b>private clock</b> for its internal registers. The two units are then said to be
+    <b>asynchronous</b> to each other. Asynchronous data transfer between two independent units requires that
+    <b>control signals be transmitted between the communicating units</b> to indicate the time at which data is
+    being transmitted.</p>
+  </div>
+
+  <p>This approach &mdash; each unit with its own clock &mdash; is widely used in most computer systems,
+  because forcing every peripheral in a machine to share the processor clock is impractical: a keyboard, a
+  disk and a network card have nothing in common except the bus.</p>
+
+  <p>There are two ways of achieving asynchronous transfer:</p>
+  <ul class="tight">
+    <li><b>Strobe control</b> &mdash; a pulse supplied by one of the units to indicate to the other unit when
+    the transfer has to occur.</li>
+    <li><b>Handshaking</b> &mdash; the unit receiving the data item responds with another control signal to
+    acknowledge receipt of the data.</li>
+  </ul>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 235" width="100%">
+        <g font-size="12.5">
+          <text x="168" y="16" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0E2740">(a) synchronous &mdash; one clock for both units</text>
+          <rect x="60" y="30" width="216" height="26" rx="4" fill="#E7F3F4" stroke="#0E7C86"/>
+          <text x="168" y="48" text-anchor="middle" font-size="11.5" fill="#0A5F67">common clock generator</text>
+          <rect x="60" y="78" width="90" height="42" rx="5" fill="#0E2740"/>
+          <text x="105" y="104" text-anchor="middle" fill="#fff" font-size="11.5">CPU</text>
+          <rect x="186" y="78" width="90" height="42" rx="5" fill="#0E2740"/>
+          <text x="231" y="104" text-anchor="middle" fill="#fff" font-size="11.5">INTERFACE</text>
+          <line x1="105" y1="56" x2="105" y2="76" stroke="#0E7C86" stroke-width="1.5"/>
+          <line x1="231" y1="56" x2="231" y2="76" stroke="#0E7C86" stroke-width="1.5"/>
+          <line x1="152" y1="99" x2="184" y2="99" stroke="#0E7C86" stroke-width="2" marker-end="url(#f11a)"/>
+          <text x="168" y="138" text-anchor="middle" font-size="10.8" fill="#5B6876">both units tick together;</text>
+          <text x="168" y="153" text-anchor="middle" font-size="10.8" fill="#5B6876">no control signal needed</text>
+
+          <text x="516" y="16" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0E2740">(b) asynchronous &mdash; private clocks, control signals</text>
+          <rect x="358" y="30" width="110" height="26" rx="4" fill="#E7F3F4" stroke="#0E7C86"/>
+          <text x="413" y="48" text-anchor="middle" font-size="11" fill="#0A5F67">clock A</text>
+          <rect x="566" y="30" width="110" height="26" rx="4" fill="#FDF1E6" stroke="#DE7A2E"/>
+          <text x="621" y="48" text-anchor="middle" font-size="11" fill="#B35F17">clock B</text>
+          <rect x="358" y="78" width="110" height="42" rx="5" fill="#0E2740"/>
+          <text x="413" y="104" text-anchor="middle" fill="#fff" font-size="11.5">SOURCE</text>
+          <rect x="566" y="78" width="110" height="42" rx="5" fill="#0E2740"/>
+          <text x="621" y="104" text-anchor="middle" fill="#fff" font-size="11">DESTINATION</text>
+          <line x1="413" y1="56" x2="413" y2="76" stroke="#0E7C86" stroke-width="1.5"/>
+          <line x1="621" y1="56" x2="621" y2="76" stroke="#DE7A2E" stroke-width="1.5"/>
+          <line x1="472" y1="90" x2="562" y2="90" stroke="#0E7C86" stroke-width="2" marker-end="url(#f11a)"/>
+          <text x="517" y="84" text-anchor="middle" font-size="9.6" fill="#0A5F67">data</text>
+          <path d="M562 110 H472" stroke="#DE7A2E" stroke-width="2" marker-end="url(#f13a)"/>
+          <text x="517" y="126" text-anchor="middle" font-size="9.6" fill="#B35F17">control</text>
+        </g>
+        <text x="350" y="190" text-anchor="middle" font-size="11.3" font-style="italic" fill="#5B6876">
+          without a shared clock the units must agree on timing through control signals &mdash; that is what strobe and handshaking provide</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.6</b> &mdash; Synchronous versus asynchronous transfer. In (a) a single clock
+    generator times both units. In (b) each unit has its own clock, so at least one control line must tell
+    the other unit <i>when</i> the data is on the bus.</figcaption>
+  </figure>
+
+  <table class="tbl">
+    <thead><tr><th style="width:22%">Aspect</th><th style="width:39%">Synchronous transfer</th><th>Asynchronous transfer</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Clock</td><td>Both units share a common clock from one pulse generator.</td><td>Each unit uses its own private clock.</td></tr>
+      <tr><td class="k">Control signals</td><td>Not required &mdash; timing is implied by the clock.</td><td>Required &mdash; they tell the other unit when data is valid or accepted.</td></tr>
+      <tr><td class="k">Speed</td><td>Fixed by the clock; fast when devices are well matched.</td><td>Adapts to the slower unit; each device works at its own pace.</td></tr>
+      <tr><td class="k">Suitability</td><td>Closely coupled, similar-speed units inside the CPU.</td><td>Peripherals of different and unpredictable speeds.</td></tr>
+      <tr><td class="k">Cost</td><td>Cheap wiring but rigid timing.</td><td>Extra control lines and logic, but flexible.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="anchor">##a-1-9##</span><span class="n">1.9</span> Asynchronous Transfer I: Strobe Control</h2>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; strobe control</div>
+    <p style="margin-bottom:0">The <b>strobe control</b> method of asynchronous data transfer employs a
+    <b>single control line</b> to time each transfer. This control line is also known as a <b>strobe</b>, and
+    it may be achieved either by the source or by the destination, depending on which unit initiates the
+    transfer.</p>
+  </div>
+
+  <p>Because only one line is used, the protocol is one-directional in its information: it announces
+  &ldquo;the data is there&rdquo; or asks &ldquo;please send the data&rdquo;, but it cannot confirm that the other side
+  acted. That single limitation is what handshaking will later fix.</p>
+
+  <h3 class="sub">1.9.1 Source-initiated strobe</h3>
+  <p>Here the <b>source</b> starts the transfer and drives the strobe line. The sequence is:</p>
+  <ol class="steps">
+    <li>The source unit first places the data on the data bus.</li>
+    <li>After a brief delay, to ensure that the data resolves to a stable value, the source activates a
+    strobe pulse.</li>
+    <li>The information on the data bus and the strobe control signal remain in the active state for a
+    sufficient time to allow the destination unit to receive the data.</li>
+    <li>The destination unit uses the <b>falling edge</b> of the strobe control to transfer the contents of
+    the data bus into one of its internal registers.</li>
+    <li>The source removes the data from the data bus after it disables its strobe pulse. New valid data is
+    available only after the strobe is enabled again.</li>
+  </ol>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 230" width="100%">
+        <rect x="36" y="26" width="204" height="80" rx="7" fill="#0E2740"/>
+        <text x="138" y="58" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff">SOURCE UNIT</text>
+        <text x="138" y="80" text-anchor="middle" font-size="11" fill="#9FD3D9">for example the CPU</text>
+        <rect x="460" y="26" width="204" height="80" rx="7" fill="#0E2740"/>
+        <text x="562" y="58" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff">DESTINATION UNIT</text>
+        <text x="562" y="80" text-anchor="middle" font-size="11" fill="#9FD3D9">for example memory</text>
+
+        <line x1="240" y1="60" x2="458" y2="60" stroke="#0E7C86" stroke-width="2.6"/>
+        <line x1="240" y1="70" x2="458" y2="70" stroke="#0E7C86" stroke-width="2.6"/>
+        <path d="M458 60 l-11 -5 v10 z" fill="#0E7C86"/>
+        <text x="349" y="48" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0A5F67">DATA BUS (n lines)</text>
+
+        <path d="M138 106 v74 h424 v-74" fill="none" stroke="#DE7A2E" stroke-width="2.2" marker-end="url(#f17a)"/>
+        <text x="350" y="198" text-anchor="middle" font-size="13" font-weight="700" fill="#B35F17">STROBE</text>
+        <text x="350" y="216" text-anchor="middle" font-size="11" fill="#5B6876">single control line, driven by the source</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.7</b> &mdash; Source-initiated strobe control: block diagram. The source drives both
+    the data bus and the single strobe line; the destination only listens and latches on the falling edge.</figcaption>
+  </figure>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 290" width="100%">
+        <g font-size="12">
+          <text x="118" y="84" text-anchor="end" font-size="11.8" font-weight="600" fill="#17395C">DATA BUS</text>
+          <text x="118" y="184" text-anchor="end" font-size="11.8" font-weight="600" fill="#17395C">STROBE</text>
+          <text x="118" y="248" text-anchor="end" font-size="11" font-weight="600" fill="#17395C">DESTINATION REGISTER</text>
+
+          <rect x="200" y="64" width="270" height="34" rx="3" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="335" y="86" text-anchor="middle" font-size="11.5" fill="#0A5F67">valid, stable data</text>
+
+          <polyline points="150,198 200,198 200,158 470,158 470,198 660,198"
+                    fill="none" stroke="#DE7A2E" stroke-width="2.6"/>
+          <text x="300" y="150" text-anchor="middle" font-size="10.5" fill="#B35F17">strobe active</text>
+          <line x1="200" y1="194" x2="200" y2="220" stroke="#DE7A2E" stroke-width="1" stroke-dasharray="2 2"/>
+          <line x1="470" y1="194" x2="470" y2="220" stroke="#DE7A2E" stroke-width="1" stroke-dasharray="2 2"/>
+
+          <rect x="462" y="236" width="16" height="18" rx="2" fill="#0E2740"/>
+          <text x="470" y="274" text-anchor="middle" font-size="10.5" fill="#17395C">latches here</text>
+
+          <line x1="200" y1="28" x2="200" y2="226" stroke="#5B6876" stroke-width="1" stroke-dasharray="4 3"/>
+          <line x1="470" y1="28" x2="470" y2="230" stroke="#5B6876" stroke-width="1" stroke-dasharray="4 3"/>
+          <text x="205" y="24" font-size="10.5" fill="#5B6876">&#9312; data stable, strobe rises</text>
+          <text x="476" y="24" font-size="10.5" fill="#5B6876">&#9313; falling edge &rarr; transfer</text>
+
+          <line x1="140" y1="282" x2="680" y2="282" stroke="#5B6876" stroke-width="1.2"/>
+          <path d="M680 282 l-9 -4 v8 z" fill="#5B6876"/>
+          <text x="660" y="296" text-anchor="end" font-size="10.5" fill="#5B6876">time</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.8</b> &mdash; Source-initiated strobe: timing diagram. Data is placed first and
+    allowed to settle; the strobe then goes active for a fixed time. The destination latches the word on the
+    <b>falling edge</b>, and the source removes the data only after the strobe is disabled.</figcaption>
+  </figure>
+
+  <div class="box note">
+    <div class="box-title">The classic example in the lecture</div>
+    <p style="margin-bottom:0">In this case the strobe may be a <b>memory-write control signal</b> from the CPU
+    to a memory unit. The CPU places the word on the data bus and informs the memory unit, which is the
+    destination. The single strobe line carries the &ldquo;write now&rdquo; instruction.</p>
+  </div>
+
+  <h3 class="sub">1.9.2 Destination-initiated strobe</h3>
+  <p>Here the <b>destination</b> starts the transfer and drives the strobe line. The roles of source and
+  destination in the protocol are reversed, but the waveform shape is the same.</p>
+  <ol class="steps">
+    <li>The destination unit first activates the strobe pulse, informing the source to provide the data.</li>
+    <li>The source unit responds by placing the requested binary information on the data bus.</li>
+    <li>The data must be valid and remain on the bus long enough for the destination unit to accept it.</li>
+    <li>The falling edge of the strobe pulse can again be used to trigger a destination register.</li>
+    <li>The destination unit then disables the strobe; finally, the source removes the data from the data
+    bus after a determined time interval.</li>
+  </ol>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 285" width="100%">
+        <g font-size="12">
+          <text x="118" y="84" text-anchor="end" font-size="11.8" font-weight="600" fill="#17395C">STROBE</text>
+          <text x="118" y="172" text-anchor="end" font-size="11.8" font-weight="600" fill="#17395C">DATA BUS</text>
+          <text x="118" y="232" text-anchor="end" font-size="11.4" font-weight="600" fill="#17395C">SOURCE DRIVE</text>
+
+          <polyline points="150,98 180,98 180,58 430,58 430,98 660,98"
+                    fill="none" stroke="#DE7A2E" stroke-width="2.6"/>
+          <text x="305" y="50" text-anchor="middle" font-size="10.5" fill="#B35F17">destination requests data</text>
+
+          <rect x="250" y="152" width="230" height="34" rx="3" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="365" y="174" text-anchor="middle" font-size="11.5" fill="#0A5F67">data valid on bus</text>
+          <line x1="180" y1="28" x2="180" y2="204" stroke="#5B6876" stroke-width="1" stroke-dasharray="4 3"/>
+          <line x1="430" y1="28" x2="430" y2="204" stroke="#5B6876" stroke-width="1" stroke-dasharray="4 3"/>
+          <text x="186" y="24" font-size="10.5" fill="#5B6876">&#9312; strobe activated by destination</text>
+          <text x="436" y="24" font-size="10.5" fill="#5B6876">&#9313; falling edge latches data</text>
+
+          <rect x="248" y="216" width="234" height="9" rx="2" fill="#C7D3DE"/>
+          <text x="365" y="246" text-anchor="middle" font-size="10.5" fill="#5B6876">source responds, then removes data</text>
+
+          <line x1="140" y1="266" x2="680" y2="266" stroke="#5B6876" stroke-width="1.1"/>
+          <path d="M680 266 l-9 -4 v8 z" fill="#5B6876"/>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.9</b> &mdash; Destination-initiated strobe: timing. The strobe goes active first as a
+    <i>request</i>; the source replies by putting data on the bus; the falling edge transfers the word into the
+    destination register.</figcaption>
+  </figure>
+
+  <div class="box note">
+    <div class="box-title">The classic example in the lecture</div>
+    <p style="margin-bottom:0">In this case the strobe may be a <b>memory-read control</b> from the CPU to a
+    memory unit. The CPU initiates the read operation to inform the memory &mdash; which is the source unit
+    &mdash; to place the selected word onto the data bus.</p>
+  </div>
+
+  <div class="box key">
+    <div class="box-title">Exam point &mdash; who initiates what</div>
+    <p style="margin-bottom:0">In <b>source-initiated</b> strobe the <i>data appears first</i>, then the strobe:
+    it is a write. In <b>destination-initiated</b> strobe the <i>strobe appears first</i>, then the data: it is a
+    read. In both cases the voltage on the single control line is identical &mdash; only the meaning of the
+    rising edge changes.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-1-10##</span><span class="n">1.10</span> Asynchronous Transfer II: Handshaking</h2>
+
+  <p>The strobe method has a disadvantage that the lecture states precisely: the source unit that initiates
+  the transfer has <b>no way of knowing whether the destination has received</b> the data that was placed on
+  the bus. Similarly, a destination unit that initiates the transfer has no way of knowing whether the
+  source unit has placed data on the bus.</p>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; handshaking</div>
+    <p style="margin-bottom:0"><b>Handshaking</b> solves this problem by introducing a <b>second control signal
+    line</b> that replies to the unit that initiates the transfer. One control line runs in the same direction
+    as the data flow, from source to destination, and the source uses it to inform the destination whether
+    there are valid data on the bus. The other control line runs in the opposite direction, from destination
+    to source, because the destination uses it to inform the source whether it can accept data.</p>
+  </div>
+
+  <p>As with strobe, the sequence of control depends on the unit that initiates the transfer &mdash; on
+  whether the transfer is initiated by the source or by the destination.</p>
+
+  <h3 class="sub">1.10.1 Source-initiated handshaking</h3>
+  <p>The two handshaking lines are <b>data valid</b>, generated by the source unit, and <b>data accepted</b>,
+  generated by the destination unit.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 210" width="100%">
+        <rect x="60" y="22" width="190" height="66" rx="7" fill="#0E2740"/>
+        <text x="155" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">SOURCE UNIT</text>
+        <text x="155" y="70" text-anchor="middle" font-size="10.8" fill="#9FD3D9">initiates the transfer</text>
+        <rect x="450" y="22" width="190" height="66" rx="7" fill="#0E2740"/>
+        <text x="545" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">DESTINATION UNIT</text>
+        <text x="545" y="70" text-anchor="middle" font-size="10.8" fill="#9FD3D9">accepts the data</text>
+
+        <line x1="252" y1="52" x2="448" y2="52" stroke="#0E7C86" stroke-width="2.6"/>
+        <line x1="252" y1="62" x2="448" y2="62" stroke="#0E7C86" stroke-width="2.6"/>
+        <path d="M448 52 l-11 -5 v10 z" fill="#0E7C86"/>
+        <text x="350" y="42" text-anchor="middle" font-size="11.2" font-weight="600" fill="#0A5F67">DATA BUS</text>
+
+        <path d="M155 88 V132 H540" fill="none" stroke="#DE7A2E" stroke-width="2" marker-end="url(#f110a)"/>
+        <text x="300" y="124" text-anchor="middle" font-size="11.2" font-weight="600" fill="#B35F17">DATA VALID (source &rarr; destination)</text>
+
+        <path d="M545 88 V182 H160" fill="none" stroke="#0E7C86" stroke-width="2" marker-end="url(#f110b)"/>
+        <text x="300" y="174" text-anchor="middle" font-size="11.2" font-weight="600" fill="#0A5F67">DATA ACCEPTED (destination &rarr; source)</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.10</b> &mdash; Source-initiated handshaking: block diagram. Two control lines now
+    exist &mdash; <i>data valid</i> travelling with the data, and <i>data accepted</i> travelling back &mdash; so the
+    source learns that the transfer actually happened.</figcaption>
+  </figure>
+
+  <p>The timing diagram shows the timing relationship of the exchange of signals between the two units:</p>
+  <ol class="steps">
+    <li>The source initiates a transfer by placing data on the bus and enabling its <b>data valid</b> signal.</li>
+    <li>The destination unit then activates the <b>data accepted</b> signal after it accepts the data from
+    the bus.</li>
+    <li>The source unit then disables its <b>data valid</b> signal, which invalidates the data on the bus.</li>
+    <li>The destination unit disables its <b>data accepted</b> signal, and the system goes into its initial
+    state.</li>
+  </ol>
+  <p>The source unit does not send the next data item until after the destination unit shows readiness to
+  accept new data, by disabling the data accepted signal.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 305" width="100%">
+        <g font-size="12">
+          <text x="126" y="82" text-anchor="end" font-size="11.8" font-weight="600" fill="#17395C">DATA BUS</text>
+          <text x="126" y="152" text-anchor="end" font-size="11.8" font-weight="600" fill="#17395C">DATA VALID</text>
+          <text x="126" y="222" text-anchor="end" font-size="11.8" font-weight="600" fill="#17395C">DATA ACCEPTED</text>
+
+          <rect x="196" y="64" width="196" height="32" rx="3" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="294" y="85" text-anchor="middle" font-size="11" fill="#0A5F67">valid data</text>
+
+          <polyline points="150,164 196,164 196,126 352,126 352,164 660,164"
+                    fill="none" stroke="#DE7A2E" stroke-width="2.6"/>
+          <polyline points="150,234 300,234 300,196 436,196 436,234 660,234"
+                    fill="none" stroke="#0E7C86" stroke-width="2.6"/>
+
+          <g stroke="#5B6876" stroke-width="1" stroke-dasharray="4 3">
+            <line x1="196" y1="34" x2="196" y2="250"/>
+            <line x1="300" y1="34" x2="300" y2="250"/>
+            <line x1="352" y1="34" x2="352" y2="250"/>
+            <line x1="436" y1="34" x2="436" y2="250"/>
+          </g>
+          <g text-anchor="middle" font-size="10.5" fill="#3D5A73">
+            <circle cx="196" cy="30" r="9" fill="#fff" stroke="#8FA3B5"/><text x="196" y="34">1</text>
+            <circle cx="300" cy="30" r="9" fill="#fff" stroke="#8FA3B5"/><text x="300" y="34">2</text>
+            <circle cx="352" cy="30" r="9" fill="#fff" stroke="#8FA3B5"/><text x="352" y="34">3</text>
+            <circle cx="436" cy="30" r="9" fill="#fff" stroke="#8FA3B5"/><text x="436" y="34">4</text>
+          </g>
+          <g font-size="10.6" fill="#5B6876">
+            <text x="150" y="284">&#9312; data placed, valid = 1</text>
+            <text x="330" y="284">&#9313; accepted = 1</text>
+            <text x="440" y="284">&#9314; valid = 0</text>
+            <text x="530" y="284">&#9315; accepted = 0</text>
+          </g>
+          <line x1="140" y1="266" x2="680" y2="266" stroke="#5B6876" stroke-width="1.1"/>
+          <path d="M680 266 l-9 -4 v8 z" fill="#5B6876"/>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.11</b> &mdash; Source-initiated handshaking: timing diagram. The four numbered
+    instants are the complete protocol. Note that <i>data accepted</i> falls only after <i>data valid</i> falls,
+    which is what returns the system to its initial state.</figcaption>
+  </figure>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 255" width="100%">
+        <g font-size="11.5" text-anchor="middle">
+          <rect x="40" y="20" width="230" height="56" rx="7" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="155" y="43" font-weight="700" fill="#0A5F67">initial state</text>
+          <text x="155" y="62" fill="#17395C">both control lines low</text>
+
+          <rect x="430" y="20" width="230" height="56" rx="7" fill="#fff" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="545" y="43" font-weight="700" fill="#0A5F67">source places data</text>
+          <text x="545" y="62" fill="#17395C">and sets DATA VALID = 1</text>
+
+          <rect x="430" y="174" width="230" height="56" rx="7" fill="#fff" stroke="#DE7A2E" stroke-width="1.5"/>
+          <text x="545" y="197" font-weight="700" fill="#B35F17">destination accepts</text>
+          <text x="545" y="216" fill="#17395C">and sets DATA ACCEPTED = 1</text>
+
+          <rect x="40" y="174" width="230" height="56" rx="7" fill="#fff" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="155" y="197" font-weight="700" fill="#0A5F67">both return to 0</text>
+          <text x="155" y="216" fill="#17395C">valid = 0, then accepted = 0</text>
+        </g>
+        <g stroke="#5B6876" stroke-width="1.6" marker-end="url(#f112a)">
+          <path d="M272 48 H424"/>
+          <path d="M545 78 V168"/>
+          <path d="M428 202 H276"/>
+          <path d="M155 172 V82"/>
+        </g>
+        <text x="350" y="40" text-anchor="middle" font-size="10.5" fill="#5B6876">1</text>
+        <text x="556" y="126" font-size="10.5" fill="#5B6876">2</text>
+        <text x="350" y="194" text-anchor="middle" font-size="10.5" fill="#5B6876">3</text>
+        <text x="143" y="126" font-size="10.5" fill="#5B6876">4</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.12</b> &mdash; The handshaking event sequence as a cycle. The four states repeat for
+    every word transferred; the next item may start only after state&nbsp;4 has been reached, because that is
+    when the destination shows readiness to accept new data.</figcaption>
+  </figure>
+
+  <h3 class="sub">1.10.2 Destination-initiated handshaking</h3>
+  <p>The two handshaking lines are <b>data valid</b>, generated by the source unit, and <b>ready for data</b>,
+  generated by the destination unit. Note that the name of the signal <i>data accepted</i> generated by the
+  destination unit has been changed to <b>ready for data</b> to reflect its new meaning: the destination
+  speaks first, asking for data rather than confirming it.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 240" width="100%">
+        <rect x="60" y="26" width="190" height="66" rx="7" fill="#0E2740"/>
+        <text x="155" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">SOURCE UNIT</text>
+        <text x="155" y="74" text-anchor="middle" font-size="10.8" fill="#9FD3D9">supplies the data</text>
+        <rect x="450" y="26" width="190" height="66" rx="7" fill="#0E2740"/>
+        <text x="545" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">DESTINATION UNIT</text>
+        <text x="545" y="74" text-anchor="middle" font-size="10.8" fill="#9FD3D9">initiates the transfer</text>
+
+        <line x1="70" y1="134" x2="630" y2="134" stroke="#0E7C86" stroke-width="2.6"/>
+        <path d="M630 134 l-10 -4.5 v9 z" fill="#0E7C86"/>
+        <text x="350" y="126" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0A5F67">DATA BUS</text>
+
+        <line x1="155" y1="92" x2="155" y2="166" stroke="#DE7A2E" stroke-width="2"/>
+        <line x1="155" y1="166" x2="540" y2="166" stroke="#DE7A2E" stroke-width="2" marker-end="url(#f113a)"/>
+        <text x="350" y="186" text-anchor="middle" font-size="11.5" font-weight="600" fill="#B35F17">DATA VALID (source &rarr; destination)</text>
+
+        <line x1="545" y1="92" x2="545" y2="204" stroke="#0E7C86" stroke-width="2"/>
+        <line x1="545" y1="204" x2="160" y2="204" stroke="#0E7C86" stroke-width="2" marker-end="url(#f113b)"/>
+        <text x="350" y="224" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0A5F67">READY FOR DATA (destination &rarr; source)</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.13</b> &mdash; Destination-initiated handshaking: block diagram. The same two wires
+    are used, but the returning signal is renamed <i>ready for data</i>, because the destination is now the
+    unit that opens the conversation.</figcaption>
+  </figure>
+
+  <p>Because the transfer is destination-initiated, the source unit does <b>not</b> place data on the data bus
+  until it receives a <i>ready for data</i> signal from the destination unit. After that, the handshaking
+  process is the same as that of the source-initiated case. The sequence of events in both cases is
+  therefore <b>identical</b>; only the unit that moves first is different.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 305" width="100%">
+        <g font-size="12">
+          <text x="132" y="82" text-anchor="end" font-size="11.8" font-weight="600" fill="#17395C">DATA BUS</text>
+          <text x="132" y="152" text-anchor="end" font-size="11.4" font-weight="600" fill="#17395C">READY FOR DATA</text>
+          <text x="132" y="222" text-anchor="end" font-size="11.8" font-weight="600" fill="#17395C">DATA VALID</text>
+
+          <rect x="252" y="64" width="196" height="32" rx="3" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.5"/>
+          <text x="350" y="85" text-anchor="middle" font-size="11" fill="#0A5F67">valid data</text>
+
+          <polyline points="150,164 186,164 186,126 420,126 420,164 660,164"
+                    fill="none" stroke="#0E7C86" stroke-width="2.6"/>
+          <polyline points="150,234 252,234 252,196 470,196 470,234 660,234"
+                    fill="none" stroke="#DE7A2E" stroke-width="2.6"/>
+
+          <g stroke="#5B6876" stroke-width="1" stroke-dasharray="4 3">
+            <line x1="186" y1="34" x2="186" y2="250"/>
+            <line x1="252" y1="34" x2="252" y2="250"/>
+            <line x1="420" y1="34" x2="420" y2="250"/>
+            <line x1="470" y1="34" x2="470" y2="250"/>
+          </g>
+          <g text-anchor="middle" font-size="10.5" fill="#3D5A73">
+            <circle cx="186" cy="30" r="9" fill="#fff" stroke="#8FA3B5"/><text x="186" y="34">1</text>
+            <circle cx="252" cy="30" r="9" fill="#fff" stroke="#8FA3B5"/><text x="252" y="34">2</text>
+            <circle cx="420" cy="30" r="9" fill="#fff" stroke="#8FA3B5"/><text x="420" y="34">3</text>
+            <circle cx="470" cy="30" r="9" fill="#fff" stroke="#8FA3B5"/><text x="470" y="34">4</text>
+          </g>
+          <g font-size="10.6" fill="#5B6876">
+            <text x="150" y="284">&#9312; destination sets ready = 1</text>
+            <text x="360" y="284">&#9313; source sends data, valid = 1</text>
+            <text x="600" y="284" text-anchor="end">&#9314; ready = 0, &#9315; valid = 0</text>
+          </g>
+          <line x1="140" y1="266" x2="680" y2="266" stroke="#5B6876" stroke-width="1.1"/>
+          <path d="M680 266 l-9 -4 v8 z" fill="#5B6876"/>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 1.14</b> &mdash; Destination-initiated handshaking: timing diagram. Everything is
+    shifted by one step compared with Figure&nbsp;1.11: the destination asks first, the source answers, and the
+    closing sequence is unchanged.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-1-11##</span><span class="n">1.11</span> Strobe Control vs Handshaking</h2>
+
+  <p>This is the comparison that appears most often in examinations, so it is worth reducing to a table that
+  can be reproduced from memory.</p>
+
+  <table class="tbl">
+    <thead><tr><th style="width:20%">Basis</th><th style="width:40%">Strobe control</th><th>Handshaking</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Control lines</td><td>One control line (the strobe) in addition to the data bus.</td><td>Two control lines: one with the data, one returning the reply.</td></tr>
+      <tr><td class="k">Who informs whom</td><td>Only one unit is informed that the transfer should occur.</td><td>Both units exchange information: valid/request and acknowledge/ready.</td></tr>
+      <tr><td class="k">Confirmation</td><td>No confirmation. The initiator never knows whether the other unit acted.</td><td>Explicit confirmation; the receiver acknowledges receipt.</td></tr>
+      <tr><td class="k">Data rate</td><td>Faster, because the transfer is timed by one pulse and no reply is awaited.</td><td>Slower, because each word waits for a return signal.</td></tr>
+      <tr><td class="k">Hardware</td><td>Simpler and cheaper: one line, simple driver and receiver.</td><td>More complex: two lines plus logic that generates and checks the reply.</td></tr>
+      <tr><td class="k">Reliability</td><td>Low &mdash; a missed or corrupted strobe is undetectable.</td><td>High &mdash; the protocol cannot complete unless both units agree.</td></tr>
+      <tr><td class="k">Speed matching</td><td>Assumes the destination is fast enough to finish within the strobe width.</td><td>Adapts automatically to a slow destination, which simply delays its reply.</td></tr>
+      <tr><td class="k">Typical use</td><td>Memory write or read within one machine, where timing is guaranteed.</td><td>Device-to-processor transfers with unknown or variable device speed.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="anchor">##a-1-12##</span><span class="n">1.12</span> Advantages and Disadvantages of Asynchronous Transfer</h2>
+
+  <h3 class="sub">Advantages</h3>
+  <ul class="tight">
+    <li><b>Flexibility.</b> It is more flexible, and devices can exchange information at their own pace. In
+    addition, individual data characters complete themselves, so that even if one packet is corrupted, its
+    predecessors and successors are not affected.</li>
+    <li><b>Simple receiver.</b> It does not require complex processes by the receiving device. Inconsistency in
+    data transfer does not result in a big crisis, since the device can keep up with the data stream.</li>
+    <li><b>Well suited to irregular data.</b> It makes asynchronous transfers suitable for applications where
+    character data is generated irregularly, such as keyboard input.</li>
+  </ul>
+
+  <h3 class="sub">Disadvantages</h3>
+  <ul class="tight">
+    <li><b>Dependence on start bits.</b> The success of these transmissions depends on the start bits and their
+    recognition. Unfortunately this can easily be susceptible to line interference, causing these bits to be
+    corrupted or distorted.</li>
+    <li><b>Overhead.</b> A large portion of the transmitted data is used to control and identify header bits
+    and thus carries no useful information related to the transmitted data. This invariably means that more
+    data packets need to be sent.</li>
+  </ul>
+
+  <div class="box key">
+    <div class="box-title">The trade-off in one sentence</div>
+    <p style="margin-bottom:0">Asynchronous transfer buys <b>timing independence</b> with <b>extra control
+    signals and per-character overhead</b>; synchronous transfer buys <b>speed and simplicity</b> at the cost
+    of requiring a shared clock and matched device speeds.</p>
+  </div>

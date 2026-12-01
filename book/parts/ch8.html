@@ -1,0 +1,335 @@
+<section class="chapter">
+  <span class="anchor">##a-ch8##</span>
+  <div class="banner"><span class="bignum">8</span>
+    <div class="kicker">Part 8 &nbsp;&middot;&nbsp; Lecture 3.2.3 &nbsp;&middot;&nbsp; CO5</div>
+    <svg class="icon" width="86" height="46" viewBox="0 0 86 46">
+      <path d="M8 38 L22 26 L34 30 L48 14 L60 18 L76 6" fill="none" stroke="#DE7A2E" stroke-width="2"/>
+      <circle cx="22" cy="26" r="2.4" fill="#DE7A2E"/><circle cx="48" cy="14" r="2.4" fill="#DE7A2E"/>
+      <path d="M8 40 h68" stroke="#5FB3BC" stroke-width="1.2"/>
+    </svg>
+    <h1>Throughput and Speedup</h1>
+  </div>
+
+  <p class="lead">Every technique in the previous two parts exists to make a computer finish work faster. But
+  &ldquo;faster&rdquo; means two different things: more work completed per second, and less time for a given job.
+  This closing part defines both quantities precisely, derives the formulas, and works the standard numerical
+  problems, because these are the marks most easily won and most easily lost in an examination.</p>
+
+  <h2 class="sec"><span class="anchor">##a-8-1##</span><span class="n">8.1</span> Measuring Performance</h2>
+
+  <p>Performance is always a <b>ratio</b>. To say a machine is fast is meaningless until you say: fast compared
+  with what, and doing what? Three quantities appear in every discussion:</p>
+  <ul class="tight">
+    <li><b>Execution time</b> (also called response time or latency) &mdash; the time from the start of a job to
+    its completion.</li>
+    <li><b>Throughput</b> &mdash; the amount of work completed per unit of time.</li>
+    <li><b>Speedup</b> &mdash; the ratio of two execution times, the improved one and the original one.</li>
+  </ul>
+
+  <div class="box key">
+    <div class="box-title">The distinction that examiners test</div>
+    <p style="margin-bottom:0">Improving <b>throughput</b> means finishing more jobs in the same time. Improving
+    <b>speedup</b> (reducing execution time) means finishing <i>one</i> job sooner. A pipeline is a throughput
+    device: it finishes many jobs quickly but does not make a single job faster. A faster clock is a latency
+    device: it makes every job, including a single one, finish sooner.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-8-2##</span><span class="n">8.2</span> Throughput</h2>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; throughput</div>
+    <p style="margin-bottom:0"><b>Throughput</b> is the total amount of work completed in a given time interval;
+    in a processor it is the number of instructions completed per unit time.</p>
+  </div>
+
+  <p>In a pipelined processor, the steady-state throughput is one instruction per clock cycle &mdash; that is,
+  the reciprocal of the cycle time. If the pipeline clock runs at frequency <i>f</i>, then:</p>
+
+  <div class="fbox">
+    <div class="f">Throughput = 1 / T<sub>cycle</sub> = f</div>
+    <div class="cap">instructions per second, for a k-stage pipeline executing one instruction per cycle</div>
+  </div>
+
+  
+
+
+
+  <h3 class="sub">8.2.1 Factors affecting throughput</h3>
+  <ul class="tight">
+    <li><b>Clock frequency</b> &mdash; the primary term.</li>
+    <li><b>Cycles per instruction (CPI)</b> &mdash; instructions completed per cycle is 1/CPI.</li>
+    <li><b>Hazards and stalls</b> &mdash; every bubble reduces the average instructions per cycle.</li>
+    <li><b>Memory bandwidth</b> &mdash; a pipeline starved of instructions or data cannot maintain its rate.</li>
+    <li><b>Degree of parallelism</b> &mdash; more independent work available means fewer idle cycles.</li>
+  </ul>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 250" width="100%">
+        <g font-size="9.6">
+          <text x="16" y="18" font-size="11" font-weight="700" fill="#0E2740">instructions completed in each time interval</text>
+          <line x1="90" y1="150" x2="660" y2="150" stroke="#5B6876" stroke-width="1.2"/>
+          <line x1="90" y1="30" x2="90" y2="150" stroke="#5B6876" stroke-width="1.2"/>
+          <g fill="#0E2740">
+            <rect x="104" y="130" width="38" height="20"/><rect x="152" y="110" width="38" height="40"/>
+            <rect x="200" y="90" width="38" height="60"/><rect x="248" y="66" width="38" height="84"/>
+            <rect x="296" y="46" width="38" height="104"/><rect x="344" y="46" width="38" height="104"/>
+            <rect x="392" y="46" width="38" height="104"/><rect x="440" y="46" width="38" height="104"/>
+            <rect x="488" y="46" width="38" height="104"/><rect x="536" y="46" width="38" height="104"/>
+          </g>
+          <text x="86" y="34" text-anchor="end" font-size="8.6" fill="#8FA3B5">rate</text>
+          <text x="86" y="153" text-anchor="end" font-size="8.6" fill="#8FA3B5">0</text>
+          <text x="360" y="168" text-anchor="middle" font-size="8.8" fill="#5B6876">time &#8594;</text>
+          <text x="590" y="62" text-anchor="middle" font-size="8.6" fill="#5B6876">steady state</text>
+        </g>
+        <g font-size="9.4" fill="#5B6876">
+          <text x="16" y="192">during the first k cycles the pipeline fills, so the completion rate climbs;</text>
+          <text x="16" y="210">after that every cycle completes exactly one instruction &#8212; this plateau is the throughput.</text>
+          <text x="16" y="234" font-style="italic">throughput is a rate: it says nothing about how long any single instruction took</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 8.1</b> &mdash; Throughput of a pipeline over time. The rising section is the fill
+    period; the plateau is the steady-state throughput of one instruction per cycle.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-8-3##</span><span class="n">8.3</span> Speedup</h2>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; speedup</div>
+    <p style="margin-bottom:0"><b>Speedup</b> is the ratio of the execution time of a task on the original
+    (unimproved) system to its execution time on the improved system. It answers the question: <i>how many
+    times faster is the new machine for this program?</i></p>
+  </div>
+
+  <div class="fbox">
+    <div class="f">S = T<sub>old</sub> / T<sub>new</sub></div>
+    <div class="cap">general definition of speedup</div>
+  </div>
+
+  <p>For a pipeline, the two times are the non-pipelined time and the pipelined time:</p>
+
+  <div class="fbox">
+    <div class="f">S = n&#183;k / (k + n &minus; 1)</div>
+    <div class="cap">k stages, n instructions, one cycle per stage</div>
+  </div>
+
+  <div class="fbox">
+    <div class="f">S<sub>&#8734;</sub> = lim<sub>n&#8594;&#8734;</sub> S = k</div>
+    <div class="cap">the maximum speedup a k-stage pipeline can deliver</div>
+  </div>
+
+  <p>When the improvement applies to only <b>part</b> of the work &mdash; the usual case in a real program, where
+  some code is inherently sequential &mdash; the limit is given by <b>Amdahl&rsquo;s law</b>. If a fraction
+  <i>p</i> of the work can be parallelised and the improvement factor is <i>n</i>, then:</p>
+
+  <div class="fbox">
+    <div class="f">S(n) = 1 / [(1 &minus; p) + p/n]</div>
+    <div class="cap">Amdahl&rsquo;s law: as n &#8594; &#8734;, S &#8594; 1/(1 &minus; p)</div>
+  </div>
+
+  <div class="box note">
+    <div class="box-title">Provenance of the formula</div>
+    <p style="margin-bottom:0">Amdahl&rsquo;s law is <b>supplementary material</b> included to explain the numerical
+    behaviour of speedup; the lecture states the pipeline formulas above but does not derive Amdahl&rsquo;s law.
+    Use it when a question asks why speedup saturates, and label it clearly in your answer.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 250" width="100%">
+        <g stroke="#E2E8EF"><line x1="86" y1="145" x2="660" y2="145"/><line x1="86" y1="100" x2="660" y2="100"/><line x1="86" y1="55" x2="660" y2="55"/></g>
+        <line x1="86" y1="24" x2="86" y2="190" stroke="#5B6876" stroke-width="1.2"/>
+        <line x1="86" y1="190" x2="662" y2="190" stroke="#5B6876" stroke-width="1.2"/>
+        <text x="80" y="28" text-anchor="end" font-size="8.8" fill="#5B6876">speedup</text>
+        <text x="654" y="206" text-anchor="end" font-size="8.8" fill="#5B6876">number of processors n</text>
+        <g font-size="8.4" fill="#8FA3B5" text-anchor="end">
+          <text x="80" y="193">1</text><text x="80" y="148">2</text><text x="80" y="103">3</text><text x="80" y="58">4</text>
+        </g>
+        <polyline points="100,190 137,163 210,132 357,104 650,83" fill="none" stroke="#0E7C86" stroke-width="2.4"/>
+        <polyline points="100,190 137,168 210,145 357,127 650,115" fill="none" stroke="#DE7A2E" stroke-width="2.4"/>
+        <polyline points="100,190 137,175 210,163 357,155 650,150" fill="none" stroke="#8FA3B5" stroke-width="2.4"/>
+        <g font-size="8.6">
+          <text x="470" y="76" fill="#0A5F67">p = 0.75 &#8594; ceiling 4</text>
+          <text x="470" y="126" fill="#B35F17">p = 0.67 &#8594; ceiling 3</text>
+          <text x="470" y="162" fill="#5B6876">p = 0.50 &#8594; ceiling 2</text>
+        </g>
+        <text x="350" y="232" text-anchor="middle" font-size="9.4" font-style="italic" fill="#5B6876">
+          the curves flatten because the serial fraction (1 &minus; p) is never parallelised, however many processors are added</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 8.2</b> &mdash; Speedup against the number of processors for three parallel fractions
+    (Amdahl&rsquo;s law). Each curve approaches its own ceiling 1/(1 &minus; p) &mdash; 4, 3 and 2 respectively
+    &mdash; set by the sequential part of the program.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-8-4##</span><span class="n">8.4</span> Worked Numerical Examples</h2>
+
+  <h3 class="sub">8.4.1 Example 1 &mdash; pipeline speedup for a long program</h3>
+  <p>A 4-stage pipeline executes <b>n = 1000</b> instructions, one cycle per stage.</p>
+  <div class="fbox"><div class="f">T<sub>k</sub> = 4 + 999 = 1003 cycles &nbsp;&nbsp;&nbsp; T<sub>1</sub> = 1000 &#215; 4 = 4000 cycles</div>
+  <div class="cap">pipelined and sequential times</div></div>
+  <div class="fbox"><div class="f">S = 4000 / 1003 = <b>3.99</b></div>
+  <div class="cap">almost the theoretical maximum of 4, because the 4-cycle start-up is negligible against 1000 instructions</div></div>
+
+  <h3 class="sub">8.4.2 Example 2 &mdash; the same pipeline with a short program</h3>
+  <p>Now the same pipeline executes only <b>n = 10</b> instructions.</p>
+  <div class="fbox"><div class="f">T<sub>k</sub> = 4 + 9 = 13 cycles &nbsp;&nbsp;&nbsp; T<sub>1</sub> = 10 &#215; 4 = 40 cycles</div>
+  <div class="cap">the start-up and drain now consume much of the time</div></div>
+  <div class="fbox"><div class="f">S = 40 / 13 = <b>3.08</b></div>
+  <div class="cap">much worse than 3.99 &mdash; the pipeline pays the same fill cost for far less work</div></div>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 210" width="100%">
+        <g font-size="9.2" text-anchor="middle">
+          <text x="180" y="16" font-size="10.4" font-weight="700" fill="#0E2740">n = 10 instructions</text>
+          <rect x="40" y="30" width="80" height="26" fill="#0E2740"/><text x="80" y="47" fill="#fff">fill</text>
+          <rect x="120" y="30" width="180" height="26" fill="#DE7A2E"/><text x="210" y="47" fill="#fff">steady state</text>
+          <rect x="300" y="30" width="60" height="26" fill="#8FA3B5"/><text x="330" y="47" fill="#fff">drain</text>
+          <text x="400" y="47" text-anchor="start" fill="#5B6876">13 cycles total</text>
+
+          <text x="180" y="86" font-size="10.4" font-weight="700" fill="#0E2740">n = 1000 instructions</text>
+          <rect x="40" y="100" width="12" height="26" fill="#0E2740"/><text x="46" y="117" fill="#fff"></text>
+          <rect x="52" y="100" width="440" height="26" fill="#DE7A2E"/><text x="272" y="117" fill="#fff">steady state</text>
+          <rect x="492" y="100" width="12" height="26" fill="#8FA3B5"/>
+          <text x="530" y="117" text-anchor="start" fill="#5B6876">1003 cycles total</text>
+        </g>
+        <g font-size="9.4" fill="#5B6876">
+          <text x="20" y="158">the fill and drain are a fixed cost of k cycles; work grows with n, so their relative importance shrinks</text>
+          <text x="20" y="178">this is why the speedup of a short program on a deep pipeline is disappointing in practice</text>
+          <text x="20" y="198" font-style="italic">both bars drawn to the same scale: the second is 77 times longer than the first</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 8.3</b> &mdash; Why program length matters. The dark fill and grey drain are a fixed
+    overhead; with more instructions the orange steady-state region dominates and speedup approaches k.</figcaption>
+  </figure>
+
+  <h3 class="sub">8.4.3 Example 3 &mdash; throughput from clock frequency</h3>
+  <p>A 4-stage pipeline runs at <b>2 GHz</b> and completes one instruction per cycle in steady state.</p>
+  <div class="fbox"><div class="f">Throughput = 2 &#215; 10<sup>9</sup> instructions per second</div>
+  <div class="cap">the pipelined machine</div></div>
+  <div class="fbox"><div class="f">Non-pipelined throughput = 2 &#215; 10<sup>9</sup> / 4 = 5 &#215; 10<sup>8</sup> instructions per second</div>
+  <div class="cap">each instruction occupying four cycles in sequence</div></div>
+  <div class="fbox"><div class="f">Ratio = 4 = k</div>
+  <div class="cap">throughput speedup equals the number of stages when every stage takes one cycle</div></div>
+
+  <h3 class="sub">8.4.4 Example 4 &mdash; Amdahl&rsquo;s law</h3>
+  <p>A program spends <b>80 %</b> of its time in a part that can be parallelised perfectly, and this part is
+  executed on <b>4</b> processors.</p>
+  <div class="fbox"><div class="f">S = 1 / [(1 &minus; 0.8) + 0.8/4] = 1 / (0.2 + 0.2) = <b>2.5</b></div>
+  <div class="cap">four processors give only 2.5&#215;, not 4&#215;</div></div>
+  <div class="fbox"><div class="f">S<sub>max</sub> = 1/(1 &minus; 0.8) = <b>5</b></div>
+  <div class="cap">even with infinitely many processors, the serial 20 % caps the speedup at 5</div></div>
+
+  <h2 class="sec"><span class="anchor">##a-8-5##</span><span class="n">8.5</span> Throughput vs Speedup</h2>
+
+  <table class="tbl">
+    <thead><tr><th style="width:22%">Basis</th><th style="width:39%">Throughput</th><th>Speedup</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Meaning</td><td>Amount of work completed per unit time.</td><td>Ratio of two execution times for the same work.</td></tr>
+      <tr><td class="k">Unit</td><td>Instructions per second (a rate).</td><td>Dimensionless ratio (&ldquo;&#215; faster&rdquo;).</td></tr>
+      <tr><td class="k">Answers</td><td>&ldquo;How much work gets done in an hour?&rdquo;</td><td>&ldquo;How much sooner does this job finish?&rdquo;</td></tr>
+      <tr><td class="k">Improved by</td><td>More parallelism, more pipelines, better scheduling, higher clock.</td><td>Shorter critical path, fewer stalls, faster stages, less serial work.</td></tr>
+      <tr><td class="k">Pipelining effect</td><td>Rises to one instruction per cycle (a factor of k).</td><td>Approaches k only for long programs; near 1 for short ones.</td></tr>
+      <tr><td class="k">Typical question</td><td>&ldquo;What is the throughput of this pipeline at 2 GHz?&rdquo;</td><td>&ldquo;What is the speedup of this pipeline over the non-pipelined version?&rdquo;</td></tr>
+      <tr><td class="k">Relation</td><td colspan="2" style="text-align:left">For a fixed amount of work, speedup = new throughput / old throughput. They are two views of the same improvement.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box key">
+    <div class="box-title">The sentence that earns the mark</div>
+    <p style="margin-bottom:0"><b>Throughput measures the rate of completed work; speedup measures the reduction
+    in time for a particular job.</b> Increasing throughput does not necessarily reduce the latency of a single
+    job &mdash; that is precisely the trade a pipeline makes.</p>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-8-6##</span><span class="n">8.6</span> Why These Measures Matter</h2>
+
+  <p>Throughput and speedup are not academic quantities. They decide the design of real systems: a web server
+  is bought for throughput (requests per second), a supercomputer is bought for speedup on one large
+  simulation, and an embedded controller is bought for a guaranteed worst-case latency. Every architectural
+  choice in this book &mdash; polling against interrupts, DMA against programmed I/O, one processor against many
+  &mdash; is a trade between these three numbers and their cost.</p>
+
+  <h2 class="sec"><span class="anchor">##a-8-7##</span><span class="n">8.7</span> Examination Preparation &mdash; Part 8</h2>
+
+  <h3 class="sub">A. Definitions and formulas</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:26%">Item</th><th>Statement / formula</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Throughput</td><td>The total amount of work completed in a given time; for a pipeline, one instruction per cycle in steady state.</td></tr>
+      <tr><td class="k">Speedup</td><td>S = T<sub>old</sub>/T<sub>new</sub>, the ratio of the original execution time to the improved execution time.</td></tr>
+      <tr><td class="k">Pipeline time</td><td>T<sub>k</sub> = k + (n &minus; 1) cycles for n instructions on k stages.</td></tr>
+      <tr><td class="k">Non-pipelined time</td><td>T<sub>1</sub> = n &#215; k cycles.</td></tr>
+      <tr><td class="k">Pipeline speedup</td><td>S = n&#183;k/(k + n &minus; 1), with maximum k as n &#8594; &#8734;.</td></tr>
+      <tr><td class="k">Amdahl&rsquo;s law</td><td>S(n) = 1/[(1 &minus; p) + p/n]; ceiling 1/(1 &minus; p).</td></tr>
+      <tr><td class="k">Execution time</td><td>The time from the start of a job to its completion (latency).</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">B. Short-answer and numerical questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q1. Define throughput and give its unit.</div>
+  <div class="a">Throughput is the amount of work completed per unit time; in a processor it is measured in instructions per second.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q2. Define speedup.</div>
+  <div class="a">Speedup is the ratio of the execution time on the original system to the execution time on the improved system, S = T<sub>old</sub>/T<sub>new</sub>.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">4 marks</span>Q3. A 4-stage pipeline executes 1000 instructions. Find the speedup.</div>
+  <div class="a">T<sub>k</sub> = 4 + 999 = 1003 cycles; T<sub>1</sub> = 1000 &#215; 4 = 4000 cycles; S = 4000/1003 = 3.99. The result is close to the maximum of 4 because the start-up cost is negligible relative to the program length.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">4 marks</span>Q4. The same pipeline executes 10 instructions. Find the speedup and explain the difference.</div>
+  <div class="a">T<sub>k</sub> = 13 cycles, T<sub>1</sub> = 40 cycles, S = 3.08. The fixed fill-and-drain cost of k cycles is a much larger fraction of a short run, so the achievable speedup falls.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">4 marks</span>Q5. A pipeline at 2 GHz completes one instruction per cycle. Find its throughput and compare it with a non-pipelined machine of the same clock.</div>
+  <div class="a">Throughput = 2 &#215; 10<sup>9</sup> instructions/s. The non-pipelined machine needs 4 cycles per instruction, giving 5 &#215; 10<sup>8</sup> instructions/s. The ratio is 4, equal to the number of stages.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q6. A program is 80 % parallelisable. Find the speedup on 4 processors and the maximum possible speedup.</div>
+  <div class="a">S(4) = 1/[(0.2) + 0.8/4] = 1/0.4 = 2.5. The ceiling is 1/0.2 = 5, reached only with infinitely many processors.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q7. Differentiate throughput and speedup with a table.</div>
+  <div class="a">Use the seven-row table of Section&nbsp;8.5: meaning, unit, the question each answers, how each is improved, the effect of pipelining, a typical question, and the relation between them.</div></div>
+
+  <h3 class="sub">C. Long-answer questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q8. Explain throughput and speedup, derive the pipeline speedup formula, and solve a numerical example.</div>
+  <div class="a"><b>Plan:</b> define execution time, throughput and speedup [2]; state T<sub>k</sub> and T<sub>1</sub> with reasoning about the fill period [2]; derive S = n&#183;k/(k + n &minus; 1) and note the limit k [2]; worked example for k = 4, n = 1000 and for n = 10 [2]; contrast the two views and conclude with the sentence on rate versus latency [2].</div></div>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q9. Why does speedup saturate? Explain with Amdahl&rsquo;s law and a graph.</div>
+  <div class="a"><b>Plan:</b> define the parallel fraction p [2]; state and explain S(n) = 1/[(1&minus;p) + p/n] [3]; graph the three curves of Figure&nbsp;8.2 [2]; worked example with p = 0.8 and n = 4 [2]; conclusion: the serial fraction is a hard ceiling, so architectural effort must also attack the serial part [1].</div></div>
+
+  <h3 class="sub">D. Viva and conceptual questions</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:46%">Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>Can throughput rise while speedup falls?</td><td>Yes &mdash; a machine can complete more jobs per hour while a particular job takes longer, as in a deeply pipelined processor with a long latency.</td></tr>
+      <tr><td>What is the unit of speedup?</td><td>None &mdash; it is a dimensionless ratio.</td></tr>
+      <tr><td>Why is speedup measured against a baseline?</td><td>Because a ratio is meaningless without a reference machine or program.</td></tr>
+      <tr><td>What limits speedup in a pipeline?</td><td>The start-up cost for short programs, and hazards, branch penalties and the slowest stage in practice.</td></tr>
+      <tr><td>Does doubling the clock double throughput?</td><td>Only if memory and the pipeline can keep up; otherwise stalls absorb the gain.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C1. A salesman says &ldquo;our new CPU has 20 % more throughput and 20 % lower latency&rdquo;. Why is that suspicious?</div>
+  <div class="a">Because a pure throughput improvement (deeper pipeline, more parallelism) usually <i>increases</i> single-job latency. Achieving both at once means the clock or the microarchitecture changed fundamentally, not just the parallelism.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C2. Why does the pipeline speedup formula use n&#183;k for the sequential time rather than n&#183;k plus start-up?</div>
+  <div class="a">Because the non-pipelined machine has no fill or drain: it simply executes k cycles per instruction, n times. The k extra cycles of T<sub>k</sub> are the pipeline&rsquo;s own overhead.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C3. A program of 4 instructions on a 4-stage pipeline: what is the speedup, and what does that tell you about deep pipelines?</div>
+  <div class="a">T<sub>k</sub> = 7, T<sub>1</sub> = 16, S = 2.29. A very deep pipeline is a poor choice for short instruction sequences such as straight-line code or tight interrupt handlers.</div></div>
+
+  <div class="box exam">
+    <div class="box-title">Rapid revision &mdash; Part 8 in eight lines</div>
+    <ol class="tight" style="margin-bottom:0">
+      <li>Throughput = work per unit time; speedup = T<sub>old</sub>/T<sub>new</sub>.</li>
+      <li>Pipeline: T<sub>k</sub> = k + (n&minus;1); T<sub>1</sub> = n&#183;k.</li>
+      <li>S = n&#183;k/(k+n&minus;1) &#8594; k.</li>
+      <li>k=4, n=1000 &#8594; S = 3.99; n=10 &#8594; S = 3.08.</li>
+      <li>2 GHz pipeline &#8594; 2 &#215; 10<sup>9</sup> instr/s vs 5 &#215; 10<sup>8</sup>.</li>
+      <li>Amdahl: S = 1/[(1&minus;p) + p/n], ceiling 1/(1&minus;p).</li>
+      <li>p = 0.8, n = 4 &#8594; 2.5; ceiling 5.</li>
+      <li>Throughput is a rate; speedup is a time ratio.</li>
+    </ol>
+  </div>
+</section>

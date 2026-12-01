@@ -1,0 +1,110 @@
+
+  <h2 class="sec"><span class="anchor">##a-6-11##</span><span class="n">6.11</span> Examination Preparation &mdash; Part 6</h2>
+
+  <h3 class="sub">A. Definitions to memorise</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:24%">Term</th><th>Statement</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Parallel processing</td><td>The processing of multiple tasks simultaneously on multiple processors, a type of processing in which many operations are carried out at once, improving the computer&rsquo;s speed and efficiency.</td></tr>
+      <tr><td class="k">Bit-level parallelism</td><td>Processing many bits of an operand at the same time; wider words reduce the number of instructions needed per operation.</td></tr>
+      <tr><td class="k">Instruction-level parallelism</td><td>Overlapping or reordering the instructions of a program so that more than one is active at a time.</td></tr>
+      <tr><td class="k">Data-level parallelism</td><td>Applying one operation to many data elements simultaneously.</td></tr>
+      <tr><td class="k">Task-level parallelism</td><td>Executing different tasks or processes in parallel on different processors.</td></tr>
+      <tr><td class="k">UMA</td><td>Uniform memory access: all processors share one physical memory and reach it in the same time.</td></tr>
+      <tr><td class="k">NUMA</td><td>Non-uniform memory access: access time depends on the location of the memory relative to the processor; fully connected, partially connected or independent.</td></tr>
+      <tr><td class="k">COMA</td><td>Cache-only memory access: distributed main memories are used as caches, no memory hierarchy, data migrates on access.</td></tr>
+      <tr><td class="k">Flynn&rsquo;s classification</td><td>A classification of computer architecture by the number of instruction streams and data streams; SISD, SIMD, MISD, MIMD.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">B. Points to remember</h3>
+  <ul class="tight">
+    <li>Four forms: bit, instruction, data and task level.</li>
+    <li>Three shared-memory models: UMA, NUMA, COMA.</li>
+    <li>Flynn uses exactly two dimensions, each with two values, so there are four classes.</li>
+    <li>SISD = classic uniprocessor (the lecture cites the Intel 80486).</li>
+    <li>SIMD = one instruction on many data (array processors, GPUs).</li>
+    <li>MISD = many instructions on one data stream; no successful commercial general-purpose machine.</li>
+    <li>MIMD = many instructions on many data (multicores, SMPs, clusters).</li>
+  </ul>
+
+  <h3 class="sub">C. Short-answer questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q1. Define parallel processing.</div>
+  <div class="a">The processing of multiple tasks simultaneously on multiple processors, in which many operations are carried out at the same time, improving the computer&rsquo;s speed and efficiency.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q2. What is bit-level parallelism?</div>
+  <div class="a">It is parallelism in which many bits of data are processed at the same time. Increasing the word size reduces the number of instructions needed for an operation on data wider than the word.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q3. State Flynn&rsquo;s two dimensions of classification.</div>
+  <div class="a">The number of instruction streams and the number of data streams available to the processor, each either single or multiple.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q4. Give one example each of SISD, SIMD and MIMD.</div>
+  <div class="a">SISD: the Intel 80486 cited in the lecture. SIMD: an array or vector processor (also GPUs). MIMD: a multicore processor or a symmetric multiprocessor.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q5. Define UMA and NUMA.</div>
+  <div class="a">UMA: all processors share the physical memory and access it uniformly. NUMA: access time depends on the location of the memory relative to the processor, with fully connected, partially connected and independent variants.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q6. Why is MISD impractical?</div>
+  <div class="a">Because applying several different instructions to the same single data stream rarely matches a real workload; the class is limited to specialised systolic arrays and replicated fault-tolerant systems.</div></div>
+
+  <h3 class="sub">D. Medium-length questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q7. Explain the four forms of parallel processing with examples.</div>
+  <div class="a">Bit-level: wider words process more bits per instruction. Instruction-level: pipelining and superscalar issue overlap instructions of one program. Data-level: one operation applied to many data elements, as in vector processors and GPUs. Task-level: different programs run on different processors, as in multicore systems. (Draw Figure&nbsp;6.2.)</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q8. Explain UMA, NUMA and COMA with diagrams.</div>
+  <div class="a">UMA has one shared memory with uniform access time. NUMA distributes memory among processors so that local access is faster than remote access; the three variants are fully connected, partially connected and independent. COMA turns the distributed memories into caches with no memory hierarchy, migrating data to the accessing processor. (Draw Figure&nbsp;6.3.)</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q9. Explain MIMD with a diagram and state why it dominates.</div>
+  <div class="a">In MIMD each processor has its own control unit, its own instruction stream and its own data, so processors can run unrelated programs. It dominates because it is the most general class: multicore chips, SMP servers and clusters are all MIMD, and any task-level parallel workload maps onto it directly. (Draw Figure&nbsp;6.5.)</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">6 marks</span>Q10. State the need for parallel processing.</div>
+  <div class="a">Single-processor performance is limited by clock frequency, power and heat; modern workloads such as simulation, graphics, databases and machine learning require more throughput than one unit can deliver; large problems cannot be finished in acceptable time on one processor; multiple modest processors can be more cost-effective than one exotic one; and replication adds fault tolerance.</div></div>
+
+  <h3 class="sub">E. Long-answer questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q11. Explain Flynn&rsquo;s classification of computer architectures with a neat diagram for each class.</div>
+  <div class="a"><b>Plan:</b> state the two dimensions and the 2 &#215; 2 grid (Figure&nbsp;6.4) [2]; define and illustrate SISD with the uniprocessor example [2]; SIMD with the array processor and lock-step operation [2]; MISD with the chain of processors and the note that no commercial general-purpose machine exists [2]; MIMD with multiple control units and multicore examples [2].</div></div>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q12. Define parallel processing, explain its forms and the shared-memory organisations, and give its advantages and disadvantages.</div>
+  <div class="a"><b>Plan:</b> definition and need [2]; four forms with examples (Figure&nbsp;6.2) [3]; UMA, NUMA and COMA with diagrams [3]; advantages and disadvantages (Section&nbsp;6.10.1) [2].</div></div>
+
+  <h3 class="sub">F. Viva questions</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:46%">Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>Is a multicore CPU a SIMD machine?</td><td>No &mdash; each core has its own control unit and instruction stream, so it is MIMD. SIMD means one instruction broadcast to many data paths.</td></tr>
+      <tr><td>Which Flynn class does a GPU belong to?</td><td>SIMD in the classical sense (with MIMD-like grouping of threads in practice).</td></tr>
+      <tr><td>Why does UMA not scale?</td><td>Because every processor contends for the same memory and bus, so bandwidth becomes the bottleneck.</td></tr>
+      <tr><td>What does &ldquo;no memory hierarchy&rdquo; mean in COMA?</td><td>There is no separate main memory level; the distributed memories act as caches and data migrates automatically.</td></tr>
+      <tr><td>Is pipelining a form of parallelism?</td><td>Yes &mdash; instruction-level parallelism, studied in Part&nbsp;7.</td></tr>
+      <tr><td>Does parallelism always improve performance?</td><td>No. Communication, synchronisation and non-parallelisable sections can consume the gains; Amdahl&rsquo;s law quantifies the limit.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">G. Conceptual questions</h3>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C1. A matrix addition of 1 000 000 elements. Which form of parallelism applies first?</div>
+  <div class="a">Data-level parallelism: the same add is applied to every element pair, which is exactly what SIMD hardware does. Task-level parallelism could divide the array into blocks, but the natural description is data-level.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C2. Why does Flynn&rsquo;s classification say nothing about memory organisation?</div>
+  <div class="a">Because the axes are streams of instructions and data, not where the data lives. Two MIMD machines may be UMA and NUMA respectively; the classification is orthogonal to the memory model.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C3. A systolic array applies a fixed sequence of operations to a stream of data. Why is that MISD and not SIMD?</div>
+  <div class="a">Because each stage executes a different instruction on the data passing through it, so at any instant several <i>different</i> instructions are active over a <i>single</i> data path &mdash; many instructions, one data stream.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C4. Why is task-level parallelism the hardest to program, although it is conceptually simplest?</div>
+  <div class="a">Because independent tasks must still communicate and synchronise, and the programmer must partition the work, balance the load and avoid races. The hardware is simple; the correctness argument is not.</div></div>
+
+  <div class="box exam">
+    <div class="box-title">Rapid revision &mdash; Part 6 in nine lines</div>
+    <ol class="tight" style="margin-bottom:0">
+      <li>Parallel processing: many operations at once &rarr; speed and efficiency.</li>
+      <li>Forms: bit, instruction, data, task level.</li>
+      <li>Shared memory: UMA (uniform), NUMA (location dependent), COMA (cache only).</li>
+      <li>Flynn: instruction streams &#215; data streams.</li>
+      <li>SISD: one instruction, one data (Intel 80486).</li>
+      <li>SIMD: one instruction, many data (array/vector, GPU).</li>
+      <li>MISD: many instructions, one data (systolic; no commercial machine).</li>
+      <li>MIMD: many instructions, many data (multicore, SMP, cluster).</li>
+      <li>Costs: programming complexity, communication overhead, hardware cost.</li>
+    </ol>
+  </div>
+</section>

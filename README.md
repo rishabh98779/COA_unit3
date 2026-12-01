@@ -8,7 +8,7 @@ print-ready engineering textbook.
 
 | File | What it is |
 | --- | --- |
-| `COA_Unit_3_Complete_Visual_Study_Book.pdf` | The book — 114 pages, A4, 8 parts, 54 vector figures, appendices |
+| `COA_Unit_3_Complete_Visual_Study_Book.pdf` | The book — 115 pages, A4, 8 parts, 55 vector figures, appendices |
 | `COA_Unit_3_Book_Source.zip` | Editable source: HTML, CSS, inline SVG, build script, fonts |
 | `book/` | The same source, unpacked and directly editable |
 | `Lecture 3_merged-compressed.pdf` | The primary lecture material the book was written from |

@@ -1,0 +1,319 @@
+<section class="chapter">
+  <span class="anchor">##a-ch4##</span>
+  <div class="banner"><span class="bignum">4</span>
+    <div class="kicker">Part 4 &nbsp;&middot;&nbsp; Lecture 3.1.4 &nbsp;&middot;&nbsp; CO4</div>
+    <svg class="icon" width="86" height="46" viewBox="0 0 86 46">
+      <rect x="4" y="14" width="24" height="18" rx="3" fill="none" stroke="#5FB3BC" stroke-width="1.5"/>
+      <rect x="58" y="14" width="24" height="18" rx="3" fill="none" stroke="#5FB3BC" stroke-width="1.5"/>
+      <rect x="34" y="8" width="18" height="30" rx="2" fill="none" stroke="#DE7A2E" stroke-width="1.6"/>
+      <path d="M28 23 h5 M53 23 h5" stroke="#DE7A2E" stroke-width="1.6"/>
+    </svg>
+    <h1>Interrupt-Driven I/O and DMA</h1>
+  </div>
+
+  <p class="lead">Programmed I/O fails because the processor is a highly paid clerk doing the work of a
+  courier. Two improvements follow. The first lets the device <b>call the processor</b> only when a byte is
+  ready; the second takes the processor out of the transfer entirely and lets a dedicated controller move
+  whole blocks of memory.</p>
+
+  <h2 class="sec"><span class="anchor">##a-4-1##</span><span class="n">4.1</span> Interrupt-Driven I/O</h2>
+
+  <p>Interrupt-driven I/O is an alternative scheme for dealing with I/O. Interrupt I/O is a way of controlling
+  input/output activity whereby a peripheral or terminal that needs to make or receive a data transfer
+  <b>sends a signal</b>. This will cause a <b>program interrupt</b> to be set.</p>
+
+  <p>At a time appropriate to the priority level of the I/O interrupt relative to the total interrupt system,
+  the processor enters an <b>interrupt service routine</b>. The function of the routine will depend upon the
+  system of interrupt levels and priorities that is implemented in the processor. The interrupt technique
+  requires more complex hardware and software, but makes far more efficient use of the computer&rsquo;s time and
+  capacities.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 250" width="100%">
+        <defs>
+          <marker id="f41a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+        </defs>
+        <text x="20" y="18" font-size="11" font-weight="700" fill="#0E2740">CPU</text>
+        <rect x="60" y="8" width="470" height="28" rx="3" fill="#0E2740"/>
+        <text x="295" y="27" text-anchor="middle" font-size="10.5" fill="#fff">executing the current program</text>
+        <rect x="300" y="36" width="230" height="26" rx="3" fill="#0E2740"/>
+        <text x="415" y="54" text-anchor="middle" font-size="10" fill="#fff">continues after the ISR</text>
+        <rect x="530" y="8" width="150" height="54" rx="3" fill="#DE7A2E"/>
+        <text x="605" y="30" text-anchor="middle" font-size="10.5" font-weight="600" fill="#fff">ISR</text>
+        <text x="605" y="48" text-anchor="middle" font-size="9" fill="#FBE3CD">serve the device</text>
+
+        <text x="20" y="88" font-size="11" font-weight="700" fill="#0E2740">device</text>
+        <line x1="60" y1="98" x2="680" y2="98" stroke="#C7D3DE" stroke-width="1.2"/>
+        <rect x="380" y="104" width="26" height="26" rx="3" fill="#0E7C86"/>
+        <text x="393" y="145" text-anchor="middle" font-size="9" fill="#0A5F67">data ready</text>
+        <path d="M400 104 V62" stroke="#DE7A2E" stroke-width="1.8" marker-end="url(#f41a)"/>
+        <text x="470" y="88" text-anchor="middle" font-size="9.2" fill="#B35F17">interrupt request</text>
+        <path d="M530 62 H420" stroke="#0E7C86" stroke-width="1.6" marker-end="url(#f32b)"/>
+        <text x="474" y="120" text-anchor="middle" font-size="9.2" fill="#0A5F67">I/O module reads / writes</text>
+
+        <text x="350" y="182" text-anchor="middle" font-size="10.5" font-style="italic" fill="#5B6876">
+          the dark band is real computation; the CPU leaves it only when the device asks</text>
+        <text x="350" y="204" text-anchor="middle" font-size="10.5" font-style="italic" fill="#5B6876">
+          one interrupt per byte (or per block, when the device buffers) instead of one polling loop per byte</text>
+        <line x1="60" y1="222" x2="680" y2="222" stroke="#DCE3EA"/>
+      </svg>
+    </div>
+    <figcaption><b>Figure 4.1</b> &mdash; Interrupt-driven I/O in time. The device raises a request only when it has
+    data (or needs data), and the processor diverts to the ISR for the short time needed to move the word.</figcaption>
+  </figure>
+
+  <p>For <b>input</b>, the device interrupts the CPU when new data has arrived and is ready to be retrieved by
+  the system processor. The actual actions to perform depend on whether the device uses I/O ports or memory
+  mapping.</p>
+  <p>For <b>output</b>, the device delivers an interrupt either when it is ready to accept new data or to
+  acknowledge a successful data transfer. Memory-mapped and DMA-capable devices usually generate interrupts
+  to tell the system that they are done with the buffer.</p>
+
+  <p>Here the CPU works on its given tasks continuously. When an input is available &mdash; for example when
+  someone types a key on the keyboard &mdash; the CPU is interrupted from its work to take care of the input
+  data. The CPU can work continuously on a task without checking the input devices, allowing the devices
+  themselves to interrupt it as necessary.</p>
+
+  <h2 class="sec"><span class="anchor">##a-4-2##</span><span class="n">4.2</span> Basic Operations of an Interrupt</h2>
+
+  <p>The lecture reduces interrupt-driven input to five operations.</p>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 170" width="100%">
+        <defs>
+          <marker id="f42a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#0E7C86"/></marker>
+          <marker id="f42b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+        </defs>
+        <g font-size="9.8" text-anchor="middle">
+          <rect x="10" y="26" width="120" height="60" rx="5" fill="#0E2740"/>
+          <text x="70" y="50" fill="#fff" font-weight="600">1. CPU issues</text><text x="70" y="66" fill="#fff" font-weight="600">read command</text>
+          <rect x="150" y="26" width="130" height="60" rx="5" fill="#E7F3F4" stroke="#0E7C86"/>
+          <text x="215" y="50" fill="#0A5F67" font-weight="600">2. module gets data</text><text x="215" y="66" fill="#5B6876">while CPU does other work</text>
+          <rect x="300" y="26" width="120" height="60" rx="5" fill="#FDF1E6" stroke="#DE7A2E"/>
+          <text x="360" y="50" fill="#B35F17" font-weight="600">3. module</text><text x="360" y="66" fill="#B35F17" font-weight="600">interrupts CPU</text>
+          <rect x="440" y="26" width="120" height="60" rx="5" fill="#fff" stroke="#0E7C86"/>
+          <text x="500" y="50" fill="#0A5F67" font-weight="600">4. CPU requests</text><text x="500" y="66" fill="#0A5F67" font-weight="600">the data</text>
+          <rect x="580" y="26" width="110" height="60" rx="5" fill="#0E2740"/>
+          <text x="635" y="50" fill="#fff" font-weight="600">5. module</text><text x="635" y="66" fill="#fff" font-weight="600">transfers data</text>
+        </g>
+        <g stroke="#0E7C86" stroke-width="1.6" marker-end="url(#f42a)">
+          <path d="M130 56 H147"/><path d="M280 56 H297"/><path d="M420 56 H437"/><path d="M560 56 H577"/>
+        </g>
+        <path d="M360 86 V112 H70 V88" stroke="#DE7A2E" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#f42b)"/>
+        <text x="215" y="128" text-anchor="middle" font-size="9.6" fill="#B35F17">the request is asynchronous &#8212; it may arrive at any time</text>
+        <text x="350" y="154" text-anchor="middle" font-size="10.4" font-style="italic" fill="#5B6876">
+          the processor is free between steps 1 and 3, which is exactly the time programmed I/O wastes</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 4.2</b> &mdash; The five basic operations of an interrupt-driven input transfer.</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>CPU issues a read command.</li>
+    <li>The I/O module gets data from the peripheral while the CPU does other work.</li>
+    <li>The I/O module interrupts the CPU.</li>
+    <li>The CPU requests the data.</li>
+    <li>The I/O module transfers the data.</li>
+  </ol>
+
+  <h2 class="sec"><span class="anchor">##a-4-3##</span><span class="n">4.3</span> Interrupt Processing</h2>
+
+  <p>The full processing sequence adds the software layers that sit between the device and the processor.</p>
+  <ol class="steps">
+    <li>A <b>device driver</b> initiates an I/O request on behalf of a process.</li>
+    <li>The device driver signals the <b>I/O controller</b> for the proper device, which initiates the requested
+    I/O.</li>
+    <li>The device signals the I/O controller that it is ready to retrieve input, that the output is complete,
+    or that an error has been generated.</li>
+    <li>The CPU receives the interrupt signal on the interrupt-request line and transfers control to the
+    interrupt handler routine.</li>
+    <li>The interrupt handler determines the cause of the interrupt, performs the necessary processing, and
+    executes a <b>return from interrupt</b> instruction.</li>
+    <li>The CPU returns to the execution state prior to the interrupt being signalled.</li>
+    <li>The CPU continues processing until the cycle begins again.</li>
+  </ol>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 240" width="100%">
+        <defs>
+          <marker id="f43a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#0E7C86"/></marker>
+        </defs>
+        <g font-size="10" text-anchor="middle">
+          <rect x="16" y="24" width="118" height="48" rx="5" fill="#F7F9FB" stroke="#C7D3DE"/>
+          <text x="75" y="44" fill="#17395C" font-weight="600">process</text><text x="75" y="60" fill="#5B6876">user program</text>
+          <rect x="158" y="24" width="118" height="48" rx="5" fill="#fff" stroke="#0E7C86"/>
+          <text x="217" y="44" fill="#0A5F67" font-weight="600">device driver</text><text x="217" y="60" fill="#5B6876">kernel software</text>
+          <rect x="300" y="24" width="128" height="48" rx="5" fill="#fff" stroke="#0E7C86"/>
+          <text x="364" y="44" fill="#0A5F67" font-weight="600">I/O controller</text><text x="364" y="60" fill="#5B6876">hardware</text>
+          <rect x="452" y="24" width="108" height="48" rx="5" fill="#E7F3F4" stroke="#0E7C86"/>
+          <text x="506" y="44" fill="#0A5F67" font-weight="600">device</text><text x="506" y="60" fill="#5B6876">peripheral</text>
+          <rect x="584" y="24" width="100" height="48" rx="5" fill="#0E2740"/>
+          <text x="634" y="44" fill="#fff" font-weight="600">CPU + ISR</text><text x="634" y="60" fill="#9FD3D9">handler</text>
+        </g>
+        <g stroke="#0E7C86" stroke-width="1.5" marker-end="url(#f43a)">
+          <path d="M134 40 H155"/><path d="M276 40 H297"/><path d="M428 40 H449"/>
+        </g>
+        <path d="M560 40 H581" stroke="#DE7A2E" stroke-width="1.6" marker-end="url(#f41a)"/>
+        <text x="570" y="32" text-anchor="middle" font-size="8.6" fill="#B35F17">IRQ</text>
+        <path d="M634 72 V104 H217 V74" stroke="#0E7C86" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#f43a)"/>
+        <text x="420" y="118" text-anchor="middle" font-size="9.4" fill="#0A5F67">handler runs, then returns control</text>
+
+        <g font-size="9.6" fill="#5B6876">
+          <rect x="16" y="146" width="668" height="74" rx="5" fill="#F7F9FB" stroke="#E2E8EF"/>
+          <text x="34" y="168" font-weight="600" fill="#17395C">order of events</text>
+          <text x="34" y="188">1 driver requests I/O &#8594; 2 controller starts the device &#8594; 3 device signals completion &#8594;</text>
+          <text x="34" y="206">4 CPU takes the interrupt &#8594; 5 handler services and returns &#8594; 6 the interrupted program resumes</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 4.3</b> &mdash; Who talks to whom in interrupt processing: process &#8594; driver &#8594;
+    controller &#8594; device, with the completion signal returning as an interrupt to the CPU.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-4-4##</span><span class="n">4.4</span> Advantages and Disadvantages of Interrupt-Driven I/O</h2>
+
+  <div class="kv">
+    <div class="card"><div class="t">Advantages</div>
+      <p style="margin:0;font-size:9.2pt">&bull; <b>Fast</b> &mdash; the CPU reacts as soon as the device is ready.<br>
+      &bull; <b>Efficient</b> &mdash; the CPU is free between events.</p></div>
+    <div class="card o"><div class="t">Disadvantages</div>
+      <p style="margin:0;font-size:9.2pt">&bull; Can be tricky to write if using a low-level language.<br>
+      &bull; Can be tough to get the various pieces to work well together.<br>
+      &bull; Usually done by the hardware manufacturer or OS maker (for example Microsoft).</p></div>
+  </div>
+
+  <h2 class="sec"><span class="anchor">##a-4-5##</span><span class="n">4.5</span> Direct Memory Access (DMA)</h2>
+
+  <p>The data transfer between a fast storage medium such as a magnetic disk and the memory unit is limited
+  by the speed of the CPU. We can therefore allow the peripherals to communicate <b>directly</b> with the
+  memory, using the memory buses and removing the intervention of the CPU. This type of data transfer
+  technique is known as <b>DMA</b> or <b>direct memory access</b>. During DMA the CPU is idle and has no
+  control over the memory buses; the <b>DMA controller</b> takes over the buses to manage the transfer
+  directly between the I/O devices and the memory unit.</p>
+
+  <div class="box def">
+    <div class="box-title">Definition &mdash; direct memory access</div>
+    <p style="margin-bottom:0"><b>DMA</b> is the transfer of data between a peripheral and memory without the
+    interaction of the CPU, letting the peripheral device manage the memory bus directly.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 300" width="100%">
+        <defs>
+          <marker id="f45a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#0E7C86"/></marker>
+          <marker id="f45b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#DE7A2E"/></marker>
+        </defs>
+        <rect x="24" y="24" width="130" height="56" rx="6" fill="#0E2740"/>
+        <text x="89" y="57" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">CPU</text>
+        <rect x="24" y="200" width="130" height="56" rx="6" fill="#0E2740"/>
+        <text x="89" y="233" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">MEMORY</text>
+
+        <rect x="196" y="108" width="30" height="176" rx="4" fill="#E7F3F4" stroke="#0E7C86" stroke-width="1.4"/>
+        <line x1="205" y1="112" x2="205" y2="280" stroke="#0E7C86" stroke-width="1"/>
+        <line x1="215" y1="112" x2="215" y2="280" stroke="#0E7C86" stroke-width="1"/>
+        <line x1="222" y1="112" x2="222" y2="280" stroke="#0E7C86" stroke-width="1"/>
+        <text x="188" y="196" text-anchor="middle" font-size="10.4" font-weight="700" fill="#0A5F67"
+              transform="rotate(-90 188 196)">SYSTEM BUS</text>
+
+        <line x1="154" y1="52" x2="194" y2="52" stroke="#5B6876" stroke-width="1.5"/>
+        <line x1="194" y1="52" x2="194" y2="118" stroke="#5B6876" stroke-width="1.5"/>
+        <line x1="154" y1="228" x2="194" y2="228" stroke="#5B6876" stroke-width="1.5"/>
+
+        <rect x="270" y="96" width="184" height="106" rx="6" fill="#fff" stroke="#DE7A2E" stroke-width="1.8"/>
+        <text x="362" y="120" text-anchor="middle" font-size="12.2" font-weight="700" fill="#B35F17">DMA CONTROLLER</text>
+        <text x="362" y="142" text-anchor="middle" font-size="9.8" fill="#17395C">address register</text>
+        <text x="362" y="160" text-anchor="middle" font-size="9.8" fill="#17395C">word count register</text>
+        <text x="362" y="178" text-anchor="middle" font-size="9.8" fill="#17395C">control register</text>
+
+        <rect x="512" y="96" width="164" height="46" rx="6" fill="#F7F9FB" stroke="#C7D3DE"/>
+        <text x="594" y="124" text-anchor="middle" font-size="11.6" font-weight="700" fill="#17395C">I/O DEVICE</text>
+        <rect x="512" y="176" width="164" height="46" rx="6" fill="#F7F9FB" stroke="#C7D3DE"/>
+        <text x="594" y="204" text-anchor="middle" font-size="11.6" font-weight="700" fill="#17395C">MAGNETIC DISK</text>
+
+        <path d="M226 60 H362 V94" stroke="#0E7C86" stroke-width="1.8" fill="none" marker-end="url(#f45a)"/>
+        <text x="290" y="52" text-anchor="middle" font-size="9.4" fill="#0A5F67">bus request / bus grant</text>
+        <path d="M454 140 H476" stroke="#DE7A2E" stroke-width="1.8" marker-end="url(#f45b)"/>
+        <path d="M510 210 H456" stroke="#DE7A2E" stroke-width="1.8" marker-end="url(#f45b)"/>
+        <path d="M226 228 H300" stroke="#0E7C86" stroke-width="2" marker-end="url(#f45a)"/>
+        <text x="262" y="220" text-anchor="middle" font-size="8.8" fill="#0A5F67">data</text>
+        <text x="594" y="262" text-anchor="middle" font-size="9.6" fill="#5B6876">the DMA controller drives the bus directly</text>
+        <text x="594" y="278" text-anchor="middle" font-size="9.6" fill="#5B6876">the CPU only grants permission</text>
+      </svg>
+    </div>
+    <figcaption><b>Figure 4.4</b> &mdash; DMA in a computer system. The DMA controller sits on the system bus between
+    the I/O devices and memory; the CPU grants the bus and then steps aside while the controller moves the
+    block.</figcaption>
+  </figure>
+
+  <h2 class="sec"><span class="anchor">##a-4-6##</span><span class="n">4.6</span> The CPU&ndash;DMA Handshake: Bus Request and Bus Grant</h2>
+
+  <p>Two control signals, <b>Bus Request (BR)</b> and <b>Bus Grant (BG)</b>, are used to facilitate the DMA
+  transfer.</p>
+  <ul class="tight">
+    <li>The <b>bus request</b> input is used by the DMA controller to request the CPU for the control of the
+    buses.</li>
+    <li>When the BR signal is high, the CPU terminates the execution of the current instruction and then places
+    the address, data, read and write lines into the <b>high-impedance state</b>, and sends the <b>bus grant</b>
+    signal.</li>
+    <li>The DMA controller now takes control of the buses and transfers the data directly between memory and
+    I/O without processor interaction.</li>
+    <li>When the transfer is completed, the bus request signal is made low by the DMA. In response the CPU
+    disables the bus grant and again takes control of the address, data, read and write lines.</li>
+  </ul>
+
+  <figure class="fig">
+    <div class="figbox">
+      <svg viewBox="0 0 700 270" width="100%">
+        <g font-size="11">
+          <text x="126" y="66" text-anchor="end" font-size="11.4" font-weight="600" fill="#17395C">BUS REQUEST</text>
+          <text x="126" y="126" text-anchor="end" font-size="11.4" font-weight="600" fill="#17395C">BUS GRANT</text>
+          <text x="126" y="186" text-anchor="end" font-size="11.4" font-weight="600" fill="#17395C">BUS OWNER</text>
+
+          <polyline points="150,86 200,86 200,54 430,54 430,86 660,86" fill="none" stroke="#DE7A2E" stroke-width="2.6"/>
+          <polyline points="150,146 228,146 228,114 470,114 470,146 660,146" fill="none" stroke="#0E7C86" stroke-width="2.6"/>
+          <rect x="200" y="176" width="270" height="24" rx="3" fill="#DE7A2E"/>
+          <text x="335" y="193" text-anchor="middle" font-size="10" fill="#fff">DMA controller owns the bus</text>
+          <rect x="150" y="176" width="50" height="24" rx="3" fill="#0E2740"/>
+          <text x="175" y="193" text-anchor="middle" font-size="8.6" fill="#fff">CPU</text>
+          <rect x="470" y="176" width="190" height="24" rx="3" fill="#0E2740"/>
+          <text x="565" y="193" text-anchor="middle" font-size="9.4" fill="#fff">CPU regains the bus</text>
+
+          <g stroke="#5B6876" stroke-width="1" stroke-dasharray="4 3">
+            <line x1="200" y1="30" x2="200" y2="210"/>
+            <line x1="228" y1="30" x2="228" y2="210"/>
+            <line x1="430" y1="30" x2="430" y2="210"/>
+            <line x1="470" y1="30" x2="470" y2="210"/>
+          </g>
+          <g text-anchor="middle" font-size="9.6" fill="#3D5A73">
+            <circle cx="200" cy="28" r="9" fill="#fff" stroke="#8FA3B5"/><text x="200" y="32">1</text>
+            <circle cx="228" cy="28" r="9" fill="#fff" stroke="#8FA3B5"/><text x="228" y="32">2</text>
+            <circle cx="430" cy="28" r="9" fill="#fff" stroke="#8FA3B5"/><text x="430" y="32">3</text>
+            <circle cx="470" cy="28" r="9" fill="#fff" stroke="#8FA3B5"/><text x="470" y="32">4</text>
+          </g>
+          <g font-size="9.8" fill="#5B6876">
+            <text x="150" y="238">&#9312; DMA raises BR &#8594; CPU finishes the current instruction</text>
+            <text x="150" y="254">&#9313; CPU tri-states its lines and raises BG &#8594; &#9314; transfer ends, BR falls, BG falls</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <figcaption><b>Figure 4.5</b> &mdash; The bus request / bus grant handshake. The CPU always finishes the current
+    instruction before releasing the bus, and it recovers the bus only after the DMA controller drops its
+    request.</figcaption>
+  </figure>
+
+  <div class="box note">
+    <div class="box-title">Source wording</div>
+    <p style="margin-bottom:0">The lecture says the two signals are used to &ldquo;fascinate the DMA transfer&rdquo;.
+    The intended word is <b>facilitate</b>; nothing else in the sentence is affected.</p>
+  </div>

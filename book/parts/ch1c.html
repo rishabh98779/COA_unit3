@@ -1,0 +1,121 @@
+
+  <h2 class="sec"><span class="anchor">##a-1-13##</span><span class="n">1.13</span> Examination Preparation &mdash; Part 1</h2>
+
+  <h3 class="sub">A. Definitions to memorise</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:24%">Term</th><th>Statement to reproduce in the answer script</th></tr></thead>
+    <tbody>
+      <tr><td class="k">I/O subsystem</td><td>The part of a computer that provides an efficient mode of communication between the central system and the outside environment; programs and data enter memory through it and results leave through it.</td></tr>
+      <tr><td class="k">Peripheral device</td><td>An external hardware device connected to a computer but not part of its core architecture, which handles input, output or both and expands the system&rsquo;s capabilities.</td></tr>
+      <tr><td class="k">I/O interface</td><td>A communication link that transfers information between internal storage and external I/O devices, converting signals, synchronising speeds, matching data formats and isolating devices.</td></tr>
+      <tr><td class="k">I/O command</td><td>The function code sent to a selected interface, which the interface and its attached peripheral execute; in essence an instruction executed in the interface.</td></tr>
+      <tr><td class="k">Synchronous transfer</td><td>A transfer in which the registers of both units share a common clock, so no timing control signal is needed.</td></tr>
+      <tr><td class="k">Asynchronous transfer</td><td>A transfer between two units that each use their own private clock, requiring control signals to indicate when data is being transmitted.</td></tr>
+      <tr><td class="k">Strobe control</td><td>An asynchronous technique using a single control line (the strobe), driven by the source or the destination, to time each transfer.</td></tr>
+      <tr><td class="k">Handshaking</td><td>An asynchronous technique using a second control line so that the receiving unit acknowledges receipt of the data, removing the uncertainty of strobe control.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">B. Points to remember</h3>
+  <ul class="tight">
+    <li>The source and destination of every I/O transfer are <b>memory</b>; the CPU only processes and routes.</li>
+    <li>Peripherals are electromechanical; CPU and memory are electronic. Everything in the interface follows from that one sentence.</li>
+    <li>The four differences requiring an interface: signal values, transfer rate, data codes and formats, operating modes.</li>
+    <li>The I/O bus has <b>data, address and control</b> lines. Three organisations exist: two buses; one bus with separate control; one bus with common control.</li>
+    <li>Strobe = one line = no confirmation. Handshaking = two lines = confirmation.</li>
+    <li>In both strobe modes the <b>falling edge</b> is used to latch the data.</li>
+    <li>Source-initiated handshaking uses <i>data valid</i> + <i>data accepted</i>; destination-initiated uses <i>data valid</i> + <i>ready for data</i>.</li>
+    <li>The next word may be sent only after the destination withdraws its acknowledge/ready signal.</li>
+  </ul>
+
+  <h3 class="sub">C. Short-answer questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q1. Define a peripheral device and give two examples of each class.</div>
+  <div class="a">A peripheral is an external hardware device connected to a computer but not part of its core architecture, used for input, output or both. Input: keyboard, scanner. Output: monitor, printer. Storage: hard drive, USB drive. Communication: modem, network card.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q2. Why does an I/O interface need a synchronisation mechanism?</div>
+  <div class="a">Because the data transfer rate of peripherals is usually slower than the transfer rate of the CPU, the interface must hold data and signal readiness so that the fast processor and the slow device can cooperate without loss.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">2 marks</span>Q3. What is an I/O command?</div>
+  <div class="a">It is the function code issued by the processor to a selected interface; the interface decodes it and executes it on its attached peripheral. Examples are read, write, control and test.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q4. Distinguish synchronous and asynchronous transfer in two points.</div>
+  <div class="a">(i) In synchronous transfer both units share a common clock, whereas in asynchronous transfer each unit uses its own private clock. (ii) Synchronous transfer needs no timing control signals, while asynchronous transfer must send control signals (strobe or handshaking) to indicate when data is on the bus.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q5. Why is handshaking preferred over strobe control?</div>
+  <div class="a">Strobe control uses a single line, so the initiator never learns whether the other unit received the data. Handshaking adds a second line carrying an acknowledgement, so both units know the transfer has completed. The cost is one extra line and a lower data rate.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag s">3 marks</span>Q6. Name the three ways of using buses for memory and I/O.</div>
+  <div class="a">(i) Two separate buses, one for memory and one for I/O. (ii) One common bus for both, with separate control lines for each. (iii) One common bus for both, with common control lines.</div></div>
+
+  <h3 class="sub">D. Medium-length questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q7. Explain the four major differences between peripherals and the CPU/memory, and how the interface resolves each.</div>
+  <div class="a">(1) <b>Physical nature:</b> peripherals are electromechanical while the CPU is electronic, so the interface converts signal values (levels, current drive). (2) <b>Speed:</b> peripheral transfer rates are slower, so the interface buffers data and provides synchronisation (status bits, strobe or handshake). (3) <b>Data codes and formats:</b> peripheral formats differ from the CPU word format, so the interface performs serial/parallel conversion and code conversion. (4) <b>Operating modes:</b> each device behaves differently, so the interface provides address decoding and independent control, preventing one device from disturbing others.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q8. Describe source-initiated strobe control with a timing diagram.</div>
+  <div class="a">The source places data on the bus, waits a short delay for the signals to settle, then raises the strobe. Data and strobe stay active long enough for the destination to receive the word. The destination latches the data on the falling edge of the strobe. The source then removes the data; new valid data appears only when the strobe is enabled again. A typical use is the memory-write control from CPU to memory. (Draw Figure&nbsp;1.8.)</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q9. Explain source-initiated handshaking with its signal sequence.</div>
+  <div class="a">Two lines are used: <i>data valid</i> from source to destination and <i>data accepted</i> from destination to source. The source places data and sets data valid. The destination accepts the data and sets data accepted. The source then clears data valid, which invalidates the bus, and the destination clears data accepted, returning the system to its initial state. The next word waits until data accepted is cleared, which proves the destination is ready. (Draw Figures&nbsp;1.10 and&nbsp;1.11.)</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">5 marks</span>Q10. Compare the four peripheral classes with examples and the direction of information flow.</div>
+  <div class="a">Input devices convert incoming data into binary electrical signals (keyboard, mouse, scanner, microphone). Output devices translate digitised signals into a user-intelligible form (monitor, printer, speaker). Storage devices hold data required for operations (hard drive, USB drive, memory card, external hard drive). Communication devices exchange data between systems or networks (modem, network card, router). Input flows inward, output flows outward, storage and communication flow both ways.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag m">6 marks</span>Q11. With a block diagram, explain the connection of the I/O bus to input&ndash;output devices.</div>
+  <div class="a">The I/O bus carries data lines, address lines and control lines. Each peripheral is attached through an interface unit. The processor places a device address and a function code on the bus; only the interface whose address matches responds, decodes the function code (the I/O command) and drives its peripheral. Data then moves over the data lines and the interface reports status. The magnetic disk, printer and terminal shown in Figure&nbsp;1.4 are used in practically every general-purpose computer.</div></div>
+
+  <h3 class="sub">E. Long-answer questions</h3>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q12. Discuss the need for an I/O interface and explain, with neat diagrams, strobe control and handshaking for asynchronous data transfer. Compare the two techniques.</div>
+  <div class="a"><b>Plan:</b> (a) definition of the I/O subsystem and the four differences requiring an interface [4 marks]; (b) strobe control &mdash; single control line, source-initiated and destination-initiated variants with timing diagrams, memory-write and memory-read examples [3 marks]; (c) handshaking &mdash; the strobe&rsquo;s weakness, the second control line, the four-step source-initiated sequence and the destination-initiated variant with the renamed <i>ready for data</i> signal [2 marks]; (d) comparison table: lines, confirmation, speed, hardware, reliability [1 mark].</div></div>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q13. Explain the classification of peripheral devices and the importance of peripherals in a computer system.</div>
+  <div class="a"><b>Plan:</b> define peripheral; classify into input, output, storage and communication with two or three examples each (Figure&nbsp;1.2); then give the six points of importance: enhanced functionality, user interaction, data output, data storage, communication, increased efficiency. Conclude with one sentence on why these devices require interfaces.</div></div>
+
+  <div class="qa"><div class="q"><span class="tag l">10 marks</span>Q14. Explain the three bus organisations for memory and I/O, and state one advantage and one limitation of each.</div>
+  <div class="a"><b>Plan:</b> draw Figure&nbsp;1.5; for each organisation state the wiring and the consequence. Two separate buses: memory and I/O never contend, but cost and pin count are highest. One common bus with separate control lines: shared wiring with unambiguous memory/I/O cycles. One common bus with common control lines: fewest lines, but memory and I/O must be separated by address space, which is exactly memory-mapped I/O (Section&nbsp;3.7).</div></div>
+
+  <h3 class="sub">F. Viva questions</h3>
+  <table class="tbl teal">
+    <thead><tr><th style="width:42%">Question</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>Is a hard disk an input or an output device?</td><td>Both &mdash; it is classified as a storage device and transfers data in either direction.</td></tr>
+      <tr><td>Which unit actually writes data into memory during an I/O transfer?</td><td>The interface, under the direction of the I/O command issued by the processor.</td></tr>
+      <tr><td>What happens if two interfaces have the same address?</td><td>Both respond and drive the bus together, causing bus contention and corrupted data. Addresses must be unique.</td></tr>
+      <tr><td>Why is the falling edge used for latching?</td><td>Because the data has been stable throughout the active pulse; the edge marks a well-defined instant after the setup time has elapsed.</td></tr>
+      <tr><td>Can handshaking work with a very slow device?</td><td>Yes &mdash; the device simply delays its acknowledge, and the source waits. That is its main advantage over strobe.</td></tr>
+      <tr><td>What is the difference between <i>data accepted</i> and <i>ready for data</i>?</td><td>Both are generated by the destination. <i>Data accepted</i> answers a transfer initiated by the source; <i>ready for data</i> invites a transfer initiated by the destination.</td></tr>
+      <tr><td>Does asynchronous mean &ldquo;without any timing&rdquo;?</td><td>No. It means there is no shared clock; timing is established by control signals.</td></tr>
+      <tr><td>Which is faster: strobe or handshaking?</td><td>Strobe, because no reply is awaited; handshaking is slower but reliable.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">G. Conceptual questions</h3>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C1. A designer removes the address decoder from every interface to save cost. What exactly fails?</div>
+  <div class="a">Every interface responds to every command, so all devices act simultaneously and drive the data bus together. The system loses selective addressing, and the bus carries the result of several drivers fighting &mdash; electrical contention.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C2. Why can a strobe be used confidently for a CPU-to-memory write but not for a CPU-to-keyboard read?</div>
+  <div class="a">Memory timing is known and fixed, so a fixed-width strobe is guaranteed to be long enough. A keyboard&rsquo;s response depends on the human, so the processor cannot know how long to wait; a handshake lets the device take as long as it needs.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C3. In Figure 1.11, why must <i>data accepted</i> fall after <i>data valid</i> falls rather than at the same time?</div>
+  <div class="a">Because <i>data accepted</i> falling is the signal that returns the system to its initial state. If it fell first, the source could start a new transfer while the destination still considered the previous word valid, producing an overlap.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C4. Handshaking uses one more wire but is called &ldquo;asynchronous&rdquo;. Is the transfer faster or slower in wall-clock terms?</div>
+  <div class="a">Slower per word, because each word costs a round trip. It is nevertheless preferred because it is <i>correct</i> for devices of unknown speed, and because the bus can be released as soon as the acknowledge arrives.</div></div>
+  <div class="qa"><div class="q"><span class="tag c">Think</span>C5. The lecture says data flows from source to destination, yet also that the source and destination of every I/O transfer are memory. Reconcile the two statements.</div>
+  <div class="a">&ldquo;Source/destination&rdquo; in the strobe/handshake protocol refers to the two units on the bus for that transfer. At the system level, the ultimate origin and destination of the information is the memory unit; the CPU and interfaces are intermediate agents that move and transform it.</div></div>
+
+  <div class="box exam">
+    <div class="box-title">Rapid revision &mdash; Part 1 in ten lines</div>
+    <ol class="tight" style="margin-bottom:0">
+      <li>I/O subsystem links the central system to the outside world.</li>
+      <li>Peripherals: input, output, storage, communication &mdash; external, not core.</li>
+      <li>Interface exists because of four differences: signals, speed, format, modes.</li>
+      <li>I/O bus = data + address + control lines; function code = I/O command.</li>
+      <li>Three bus organisations: two buses / one bus separate control / one bus common control.</li>
+      <li>Shared clock &rarr; synchronous; private clocks &rarr; asynchronous.</li>
+      <li>Strobe: one line, no acknowledgement; source- or destination-initiated.</li>
+      <li>Falling edge of strobe latches the data into the destination register.</li>
+      <li>Handshaking: data valid + data accepted (source-initiated) or ready for data (destination-initiated).</li>
+      <li>Handshaking is reliable but slower; strobe is fast but blind.</li>
+    </ol>
+  </div>
+</section>
